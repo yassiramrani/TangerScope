@@ -1,0 +1,44 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TangerScope · Année simulée</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui;color:#173e40;background:#f2f5ef;margin:auto;max-width:1050px;padding:4%}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #c8d6cf;padding-bottom:20px}b{font-size:22px;letter-spacing:-1px}
+small{background:#fce4ba;padding:7px 12px;border-radius:20px;color:#754510}
+h1{font-size:clamp(28px,5vw,48px);letter-spacing:-1.6px;margin:24px 0 0}
+h2{font-size:19px;margin:0}p,footer{font-size:14px;color:#526966;line-height:1.6}
+article{background:white;border-radius:18px;padding:22px;margin-bottom:15px;overflow:auto}
+select{background:white;border:1px solid #c3d1cd;color:inherit;border-radius:8px;padding:9px;font:inherit}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+td,th{padding:12px 8px;border-bottom:1px solid #e3ebe7}td:first-child,th:first-child{text-align:left}
+.active{background:#e3f5ec;font-weight:600}
+#bars{display:flex;gap:8px;min-width:580px;align-items:end;margin:18px 0}
+button{flex:1;background:none;color:inherit;font:14px system-ui;padding:0;border:0;cursor:pointer}
+i{display:block;background:#318479;margin:6px 0;border-radius:6px 6px 0 0}button[aria-pressed=true] i{background:#db7639}
+button:hover i{opacity:.75}#summary{font-size:16px;color:#173e40;font-weight:600}
+</style>
+<header><b>◉ TangerScope</b><small>Simulation · Déc. 2025 – Nov. 2026</small></header>
+<div class="row"><h1>Une année à Tanger</h1><select id="zone" aria-label="Quartier"></select></div>
+<p>140 160 relevés · 4 stations · Intervalles de 15 minutes en UTC · __ENGINE__</p>
+<article><h2>Indice mensuel sur 100</h2><p>Sélectionnez un mois pour comparer les quatre quartiers.</p><div id="bars"></div>
+<div id="summary"></div><table><thead><tr><th>Quartier</th><th>PM2,5 (µg/m³)</th><th>Bruit (dB)</th><th>pH</th><th>Alertes</th><th>Indice</th></tr></thead><tbody id="rank"></tbody></table></article>
+<article><h2 id="heading"></h2><p>Chaque ligne compare les relevés du même trimestre météorologique. Les deux dernières colonnes donnent les corrélations de Pearson avec le trafic.</p>
+<table><thead><tr><th>Saison</th><th>Véhicules / 15 min</th><th>PM2,5 (µg/m³)</th><th>Bruit (dB)</th><th>r air</th><th>r bruit</th></tr></thead><tbody id="season"></tbody></table>
+<p>Un coefficient proche de +1 indique que les deux valeurs augmentent souvent ensemble. Le simulateur impose des heures de pointe communes et une hausse des particules en hiver. Ces relations ne prouvent aucun effet causal à Tanger.</p></article>
+<footer>Indice pédagogique à poids égaux pour les PM2,5, le bruit et le pH. L’alerte exige simultanément plus de 75 µg/m³ et plus de 70 dB. Les seuils viennent de l’exercice.</footer>
+<script>
+const data=__DATA__,get=id=>document.getElementById(id),all=data.year_monthly;
+let month='2026-11';
+for(const z of [...new Set(all.map(r=>r.district))].sort())get('zone').add(new Option(z));
+get('zone').value='Mghogha';
+function tr(values,active=false){return '<tr class="'+(active?'active':'')+'">'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>'}
+function render(){
+ const z=get('zone').value,series=all.filter(r=>r.district===z).sort((a,b)=>a.year_month.localeCompare(b.year_month));
+ get('bars').innerHTML=series.map((r,i)=>'<button aria-pressed="'+(r.year_month===month)+'" onclick="month=\''+r.year_month+'\';render()">'+r.score+'<i style="height:'+r.score*1.6+'px"></i>'+['Déc','Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov'][i]+'</button>').join('');
+ get('summary').textContent=month+' · '+series.find(r=>r.year_month===month).readings+' relevés par quartier';
+ get('rank').innerHTML=all.filter(r=>r.year_month===month).sort((a,b)=>b.score-a.score).map(r=>tr([r.district,r.pm25_avg,r.noise_avg,r.ph_avg,r.alerts,r.score],z===r.district)).join('');
+ get('heading').textContent='Trafic et saisons · '+z;
+ get('season').innerHTML=['Hiver','Printemps','Été','Automne'].map(s=>{const r=data.year_seasons.find(v=>v.season===s&&v.district===z);return tr([s,r.vehicles,r.pm,r.db_avg,r.air_r,r.noise_r])}).join('');
+}
+get('zone').onchange=render;render();
+</script></html>

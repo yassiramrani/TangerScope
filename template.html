@@ -1,0 +1,31 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TangerScope · Novembre 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#163a38;font:16px system-ui}main{max-width:1080px;margin:auto;padding:30px 5%}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{padding-bottom:22px;border-bottom:1px solid #cbd6d1}b{font-size:21px;letter-spacing:-1px}small,label{font-size:13px;font-weight:600}small{background:#ffe7c1;color:#814019;border-radius:20px;padding:7px 12px}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-2px;margin:30px 0 4px}h2{font-size:19px;margin:0}p,footer{color:#526967;line-height:1.6;font-size:14px}select{padding:10px 12px;border:1px solid #bdcec7;border-radius:8px;font:inherit;color:inherit;background:white}article{background:white;border-radius:16px;padding:22px;margin:18px 0}section{align-items:stretch}section div{flex:1;min-width:135px;background:white;padding:18px;border-radius:14px}section div:first-child{background:#114942;color:#ddf9ba}strong{display:block;font-size:30px;margin:8px 0}span{font-size:13px}svg{width:100%;display:block;margin-top:14px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}th,td{padding:13px 6px;border-bottom:1px solid #e7eeea}th:first-child,td:first-child{text-align:left}tr.active{background:#e4f5eb}#notice{border-left:4px solid #dd773d;padding-left:14px}footer{font-size:12px}@media(max-width:600px){article{padding:12px}table{font-size:12px}td,th{padding:10px 3px}svg{min-width:570px}.plot{overflow:auto}}
+</style>
+<main><header><b>◉ TangerScope</b><small>Simulation · Novembre 2026</small></header>
+<h1>Qualité de vie à Tanger</h1>
+<div class="row"><p>4 quartiers · 11 520 relevés · Un relevé toutes les 15 minutes</p><label>Quartier &nbsp; <select id="zone"></select></label></div>
+<section id="cards"></section>
+<article><div class="row"><h2>Profil horaire du 1ᵉʳ novembre</h2><select id="metric" aria-label="Indicateur"><option value="pm25">PM2,5 (µg/m³)</option><option value="noise">Bruit (dB)</option><option value="ph">pH de l’eau</option></select></div>
+<div class="plot"><svg viewBox="0 0 800 210" id="plot" role="img" aria-label="Moyennes horaires"></svg></div>
+<p id="notice"></p></article>
+<article><h2>Bilan mensuel</h2><div class="plot"><table><thead><tr><th>Quartier</th><th>PM2,5</th><th>dB</th><th>pH</th><th>Alertes</th><th>Indice /100</th></tr></thead><tbody id="rows"></tbody></table></div></article>
+<footer>Indice expérimental à poids égaux pour l’air, le bruit et le pH. Un score élevé indique une pénalité plus faible. Les alertes utilisent les seuils de l’exercice sur chaque relevé individuel. Les données sont fictives et ne permettent aucune conclusion sanitaire.</footer></main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id);
+for(const r of data.month) el('zone').add(new Option(r.district));
+function render(){
+ const z=el('zone').value,k=el('metric').value,r=data.month.find(a=>a.district===z);
+ el('cards').innerHTML=[['Indice',r.score,'sur 100'],['Air · PM2,5',r.pm25,'µg/m³'],['Bruit',r.noise,'dB'],['Eau',r.ph,'pH'],['Alertes',r.alerts,'ce mois']].map(([a,b,c])=>'<div>'+a+'<strong>'+b+'</strong><span>'+c+'</span></div>').join('');
+ const series=data.hours.filter(a=>a.district===z), max={pm25:100,noise:100,ph:10}[k];
+ let s='';
+ for(let i=0;i<=4;i++){let y=170-38*i;s+='<path d="M42 '+y+'H790" stroke="#e3ebe6"/><text x="4" y="'+(y+4)+'">'+max*i/4+'</text>'}
+ series.forEach((a,i)=>{const h=152*a[k]/max,x=46+31*i;s+='<rect x="'+x+'" y="'+(170-h)+'" width="22" height="'+h+'" rx="4" fill="'+(a.alerts?'#d86e36':'#218476')+'"><title>'+i+' h · '+a[k]+'</title></rect>';if(i%2===0)s+='<text x="'+x+'" y="194">'+i+'h</text>'});
+ el('plot').innerHTML='<g font-size="12" fill="#496361">'+s+'</g>';
+ const a=data.alerts.find(a=>a.district===z && a.ts.startsWith('2026-11-01'));
+ el('notice').textContent=a?'Heure en orange · À '+a.ts.slice(11,16)+', PM2,5 à '+a.pm25+' µg/m³ et bruit à '+a.noise+' dB. Les deux seuils ont été dépassés simultanément.':'Aucun dépassement simultané de 75 µg/m³ et 70 dB ce jour-là.';
+ el('rows').innerHTML=data.month.slice().sort((a,b)=>b.score-a.score).map(a=>'<tr class="'+(a.district===z?'active':'')+'">'+[a.district,a.pm25,a.noise,a.ph,a.alerts,a.score].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+}
+el('zone').onchange=el('metric').onchange=render;render()
+</script></html>

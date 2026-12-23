@@ -1,0 +1,70 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TangerScope · Observatoire urbain</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#153839;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#0d3538;color:white}main,.top,nav{width:min(1140px,93%);margin:auto}.top,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.top{padding:22px 0}.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:750;letter-spacing:-1px}.brand svg{width:34px;color:#baffbf}.top span{color:#b4d8d4;font-size:13px}nav{display:flex;overflow:auto;gap:26px}button,select{font:inherit;color:inherit;cursor:pointer}button{background:transparent;border:0}nav button{padding:12px 0;color:#c0d8d6;border-bottom:3px solid transparent;white-space:nowrap}nav button[aria-pressed=true]{color:#c1ffbb;border-color:#baffbf}main{padding:26px 0}h1,h2,p{margin:0}h1{letter-spacing:-1.4px;font-size:clamp(27px,4vw,38px);line-height:1.25;margin:9px 0}h2{font-size:18px;letter-spacing:-.45px}p,small{color:#516b6d;font-size:13px}label{display:grid;gap:5px;font-size:12px;color:#4a6667}select,.download{background:white;color:#153839;border:1px solid #ccd9d6;border-radius:8px;padding:9px 12px;font-size:14px}.download{background:#0d5150;color:white;border-color:transparent;align-self:end}.download:hover{background:#146c68}.tag{background:#fce6cc;color:#854811;padding:4px 9px;border-radius:5px;font-size:12px;font-weight:650}.pub{background:#d6ede7;color:#115f52}.cards,.pair{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}.pair{grid-template-columns:1.45fr 1fr}.card,article{background:white;border:1px solid #dfe7e5;border-radius:14px;padding:20px;min-width:0}.card:first-child{background:#104b4c;color:#d0ffc3;border-color:transparent}.card:first-child small{color:#d2e8e4}.card strong{display:block;font-size:32px;letter-spacing:-1px;margin:5px 0}.wide{margin-top:16px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;margin-top:12px}td,th{text-align:right;border-bottom:1px solid #e9efed;padding:12px 10px}th{color:#547173;font-size:12px;font-weight:550}td:first-child,th:first-child{text-align:left}tr.sel{background:#e2f3ec}tbody tr:last-child td{border:0}a,.link{color:#126b65;text-decoration:underline;text-underline-offset:3px}.link{padding:0;font-weight:600}.plot{display:flex;gap:6px;align-items:end;min-width:495px;margin:25px 0 8px}.plot button{flex:1;padding:0;font-size:12px}.plot i{display:block;margin:6px 2px;background:#49938a;border-radius:5px 5px 0 0}.plot button[aria-pressed=true] i{background:#e38945}.plot button:hover i{background:#155755}.warn{color:#a34515;font-weight:650}.note{padding:14px 0;font-size:13px;color:#4d6969}.meter{height:6px;background:#e5efea;border-radius:4px;overflow:hidden;margin:7px 0}.meter i{display:block;background:#218379;height:100%}details{margin-top:16px;font-size:14px}summary{cursor:pointer;font-weight:600}details p{margin-top:10px}footer{font-size:12px;color:#526c6b;padding:20px 0}.axes{display:grid;gap:12px;margin-top:20px}@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.pair{grid-template-columns:1fr}.card,article{padding:14px}.top span{display:none}nav{gap:18px}.card strong{font-size:26px}.row{gap:8px}}
+</style>
+<header><div class="top"><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3"><circle cx="18" cy="18" r="16"/><path d="M3 19h7l4-9 6 16 4-9h9"/></svg>TangerScope</div><span>Observatoire urbain de Tanger &nbsp; / &nbsp; Projet Big Data</span></div><nav id="nav"></nav></header>
+<main><div id="body"></div><footer>TangerScope · Instantané hors ligne · Les résultats simulés ne décrivent pas les conditions réelles à Tanger.</footer></main>
+<script>
+const D=__PAYLOAD__, $=id=>document.getElementById(id), M=D.year_monthly,S=D.year_seasons,R=D.stream,P=D.published;
+const districts=[...new Set(M.map(r=>r.district))].sort(),months=[...new Set(M.map(r=>r.year_month))].sort(),seasons=['Hiver','Printemps','Été','Automne'];
+let tab=0,z='Mghogha',month=months.at(-1),filter='all',csv=[];
+const n=x=>x.toLocaleString('fr-FR'),date=m=>new Date(m+'-01T12:00:00Z').toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+function select(label,values,v,fn){return '<label>'+label+'<select onchange="'+fn+';render()">'+values.map(([a,b])=>'<option value="'+a+'" '+(a===v?'selected':'')+'>'+b+'</option>').join('')+'</select></label>'}
+function head(title,sub,controls='',pub=false){return '<div class="row"><div><span class="tag '+(pub?'pub':'')+'">'+(pub?'Sources publiées':'Simulation')+'</span><h1>'+title+'</h1><p>'+sub+'</p></div><div class="row">'+controls+'<button class="download" onclick="download()">Exporter CSV ↓</button></div></div>'}
+const zone=()=>select('Quartier',districts.map(a=>[a,a]),z,'z=this.value');
+const cards=items=>'<div class="cards">'+items.map(([a,b,c])=>'<div class="card"><small>'+a+'</small><strong>'+b+'</strong><small>'+c+'</small></div>').join('')+'</div>';
+function table(headers,rows,active=''){return '<div class="scroll"><table><thead><tr>'+headers.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0]===active?'sel':'')+'">'+r.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function box(title,content){return '<article class="wide"><h2>'+title+'</h2>'+content+'</article>'}
+function overview(){
+ const current=M.find(r=>r.year_month===month&&r.district===z),rows=M.filter(r=>r.year_month===month).sort((a,b)=>b.score-a.score);
+ csv=rows;
+ const bars=months.map((m,i)=>{let s=M.find(r=>r.year_month===m&&r.district===z).score;return '<button aria-pressed="'+(month===m)+'" title="'+date(m)+'" onclick="month=months['+i+'];render()">'+n(s)+'<i style="height:'+s*1.65+'px"></i>'+date(m).slice(0,3)+'</button>'}).join('');
+ return head('Qualité de vie urbaine',D.engine+' · Déc. 2025 – nov. 2026 · 140 160 relevés',zone()+select('Mois',months.map(m=>[m,date(m)]),month,'month=this.value'))+
+ cards([['Indice de '+z,n(current.score)+' / 100',n(current.readings)+' relevés'],['Air · PM2,5',n(current.pm25_avg)+' µg/m³','Moyenne mensuelle'],['Bruit',n(current.noise_avg)+' dB',n(current.alerts)+' alertes combinées'],['Eau · pH',n(current.ph_avg),'Moyenne mensuelle']])+
+ '<div class="pair"><article><h2>Évolution de l’indice · '+z+'</h2><p>Sélectionnez une barre pour changer de mois.</p><div class="scroll"><div class="plot">'+bars+'</div></div></article><article><h2>Classement · '+date(month)+'</h2><div class="axes">'+rows.map(r=>'<div><div class="row"><button class="link" onclick="z=this.textContent;render()">'+r.district+'</button><b>'+n(r.score)+'</b></div><div class="meter"><i style="width:'+r.score+'%"></i></div></div>').join('')+'</div></article></div>'+
+ box('Comparaison des quartiers',table(['Quartier','Heures','PM2,5 (µg/m³)','Bruit (dB)','pH','Alertes','Indice'],rows.map(r=>[r.district,...[r.hours_seen,r.pm25_avg,r.noise_avg,r.ph_avg,r.alerts,r.score].map(n)]),z))+
+ '<details><summary>Comment lire cet indice ?</summary><p>Score = 100 × (1 − moyenne des trois pénalités). Les pénalités sont PM2,5 / 75, (bruit − 40) / 40 et |pH − 7| / 2, bornées entre 0 et 1. Les moyennes sont pondérées par les effectifs. Le bruit est une moyenne arithmétique. Le pH seul ne mesure pas la potabilité. Ces choix sont pédagogiques.</p></details>'
+}
+function seasonal(){
+ const rows=seasons.map(s=>S.find(r=>r.season===s&&r.district===z));csv=rows;
+ return head('Trafic et saisons','Corrélations de Pearson par quartier et saison · '+D.engine,zone())+
+ cards(rows.map(r=>[r.season,n(r.pm)+' µg/m³',n(r.samples)+' mesures de PM2,5']))+
+ box('Corrélations avec le trafic · '+z,table(['Saison','Véhicules / 15 min','Bruit (dB)','r trafic et PM2,5','r trafic et bruit'],rows.map(r=>[r.season,...[r.vehicles,r.db_avg,r.air_r,r.noise_r].map(n)])))+
+ '<p class="note">Plus le coefficient se rapproche de +1, plus les variables ont tendance à augmenter ensemble. Le simulateur partage les heures de pointe entre trafic, bruit et particules. Il ajoute 6 µg/m³ aux PM2,5 en hiver. Ces associations sont programmées et ne prouvent aucune causalité.</p>'
+}
+function stream(){
+ const readings=R.filter(r=>r.district===z),last=readings[0],alerts=readings.filter(r=>r.alarm),rows=filter==='all'?readings:alerts;
+ csv=rows.map(({units,...r})=>r);
+ return head('Historique des stations','Instantané Kafka → Spark Streaming · '+R.length+' relevés · Série distincte du bilan annuel',zone()+select('Afficher',[['all','Tous les relevés'],['alarms','Alertes uniquement']],filter,'filter=this.value'))+
+ cards([['Station',last.station,z],['Relevés',readings.length,'Du plus récent au plus ancien'],['Dernier relevé',last.ts.slice(11,16),last.ts.slice(0,10)+' UTC'],['Alertes',alerts.length,'Sur la période affichée']])+
+ box('Journal · '+z,'<p class="note">Alerte si PM2,5 &gt; 75 µg/m³ et bruit &gt; 70 dB au même instant. Les horaires affichés sont en UTC.</p>'+(rows.length?table(['Date et heure','PM2,5 (µg/m³)','Bruit (dB)','pH','Statut'],rows.map(r=>[r.ts.slice(0,16).replace('T',' '),n(r.pm25),n(r.noise),n(r.ph),r.alarm?'<b class="warn">Alerte</b>':'Normal'])):'Aucune alerte pour cette station.'))
+}
+function oms(){
+ csv=D.oms;
+ return head('PM2,5 et repères de l’OMS','Simulation du 1ᵉʳ décembre 2025 au 30 novembre 2026 · Jours UTC complets')+
+ box('Concentrations en µg/m³',table(['Quartier','Moyenne annuelle','P99 des moyennes sur 24 h','Jours au-dessus de 15'],csv.map(r=>[r.district,n(r.annual),n(r.p99),r.above15+' / '+r.days])))+
+ box('Comment interpréter les résultats ?','<p class="note">Les quatre stations simulées dépassent les deux repères de l’OMS pour les PM2,5. La moyenne annuelle se compare à 5 µg/m³ et le 99ᵉ percentile des moyennes journalières à 15 µg/m³. Chaque jour réunit 96 créneaux distincts. Le P99 correspond ici à la 362ᵉ valeur sur 365 par ordre croissant.</p><p>Le signal instantané du sujet reste indépendant. Les mesures de bruit ne donnent pas une exposition routière de longue durée. Le pH seul ne suffit pas pour conclure à la potabilité.</p><br><a href="https://www.ncbi.nlm.nih.gov/books/NBK574582/table/fm-ch1.tab1/" target="_blank" rel="noopener">OMS, 2021, tableau 0.1</a>')
+}
+function sources(){
+ const air=P.filter(r=>r.domain==='air'),full=air.filter(r=>r.complete),water=P.filter(r=>r.domain==='water'),sound=P.find(r=>r.domain==='noise');
+ csv=P;
+ const link=(r,t)=>'<a target="_blank" rel="noopener" href="'+r.source+'">'+t+' ↗</a>';
+ return head('Données publiées','31 entrées indépendantes · Périmètres et dates différents','',true)+
+ '<p class="note">Ces sources ne permettent pas de calculer un indice commun par quartier. Elles sont exclues des simulations.</p>'+
+ '<div class="pair"><article><h2>Eau · Réseau Amendis en 2024</h2>'+table(['Paramètre','Plage annuelle','Unité'],water.map(r=>[r.parameter,n(r.low)+' – '+n(r.high),r.unit]))+link(water[0],'Amendis Tanger')+'</article><article><h2>Bruit · Aéroport Ibn Battouta</h2><h1>'+n(sound.LAeq_dBA)+' dB(A)</h1><p class="note">Niveau équivalent mesuré le 25 octobre 2024 de 13 h 08 min 58 s à 13 h 14 min 53 s. Cet intervalle de 5 min 55 s concerne le site de l’aéroport.</p>'+link(sound,'Étude d’impact')+'</article></div>'+
+ box('Air · Tanger du 2 au 22 décembre 2026','<p class="note">'+n(+(full.reduce((s,r)=>s+r.pm25_ug_m3,0)/full.length).toFixed(2))+' µg/m³ en moyenne sur '+full.length+' jours complets. Les journées partielles sont exclues. '+link(air[0],'CERNS')+'</p>'+table(['Date','PM2,5 (µg/m³)','Heures','Stations'],air.map(r=>[r.date,n(r.pm25_ug_m3),r.hours,r.stations])))
+}
+function download(){
+ if(!csv.length)return;
+ const keys=[...new Set(csv.flatMap(r=>Object.keys(r)))];
+ const lines=[keys,...csv.map(r=>keys.map(k=>r[k]??''))].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';'));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='TangerScope-'+['indice-'+month,'saisons-'+z,'station-'+z,'sources','oms'][tab]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function render(){
+ $('nav').innerHTML=['Bilan mensuel','Trafic et saisons','Stations et alertes','Sources publiques','PM2,5 et OMS'].map((t,i)=>'<button aria-pressed="'+(tab===i)+'" onclick="tab='+i+';render()">'+t+'</button>').join('');
+ $('body').innerHTML=[overview,seasonal,stream,sources,oms][tab]();
+ document.querySelector('.download').disabled=!csv.length
+}
+render()
+</script></html>

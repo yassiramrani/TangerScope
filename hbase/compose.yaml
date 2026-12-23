@@ -1,0 +1,11 @@
+name: tangerscope-history
+services:
+  history:
+    build: .
+    hostname: history
+    volumes:
+      - history:/store
+    ports:
+      - "127.0.0.1:16010:16010"
+volumes:
+  history:

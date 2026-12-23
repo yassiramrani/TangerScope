@@ -1,0 +1,6 @@
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///store/db</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/store/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+</configuration>
