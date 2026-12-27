@@ -1,0 +1,785 @@
+\documentclass[aspectratio=169,10pt,xcolor=table]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{xcolor}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{listings}
+
+% --- Charte visuelle TangerScope ---
+\definecolor{tsDark}{HTML}{0D3538}
+\definecolor{tsTeal}{HTML}{13796D}
+\definecolor{tsLightTeal}{HTML}{E2F3EC}
+\definecolor{tsMint}{HTML}{BAFFBF}
+\definecolor{tsAmber}{HTML}{D86E36}
+\definecolor{tsAmberBg}{HTML}{FCE6CC}
+\definecolor{tsSlate}{HTML}{516B6D}
+\definecolor{tsBg}{HTML}{F2F5F4}
+\definecolor{tsBorder}{HTML}{CCD9D6}
+\definecolor{tsRed}{HTML}{A34515}
+\definecolor{tsBlue}{HTML}{2B6CB0}
+
+% --- Thème Beamer épuré ---
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=tsBg}
+\setbeamercolor{normal text}{fg=tsDark}
+\setbeamercolor{structure}{fg=tsTeal}
+\setbeamercolor{frametitle}{fg=tsDark,bg=tsBg}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{itemize item}{fg=tsTeal}
+\setbeamercolor{itemize subitem}{fg=tsAmber}
+
+\setbeamersize{text margin left=0.55cm,text margin right=0.55cm}
+
+% En-tête de slide moderne
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \vspace{0.18cm}
+  \begin{tikzpicture}[remember picture]
+    \node[anchor=west,inner sep=0pt,font=\large\bfseries,text=tsDark] (t) at (0,0) {\insertframetitle};
+    \ifx\insertframesubtitle\@empty\else
+      \node[anchor=north west,inner sep=0pt,font=\scriptsize,text=tsSlate] at ([yshift=-1.5pt]t.south west) {\insertframesubtitle};
+    \fi
+  \end{tikzpicture}
+  \vspace{1pt}
+  {\color{tsTeal}\rule{\textwidth}{1.1pt}}
+  \vspace{-0.2cm}
+}
+\makeatother
+
+% Pied de page minimaliste
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.45cm,dp=0.14cm,leftskip=0.55cm,rightskip=0.55cm]{normal text}%
+    {\color{tsBorder}\rule{\dimexpr\paperwidth-1.1cm}{0.4pt}}\par\vspace{1pt}%
+    \scriptsize\color{tsSlate}\textbf{TangerScope} \textperiodcentered{} EMSI Tanger \textperiodcentered{} Big Data (Sujet 6)
+    \hfill
+    \textcolor{tsTeal}{\textbf{\insertframenumber}} / \inserttotalframenumber
+  \end{beamercolorbox}%
+}
+
+% Encadrés rapides
+\newtcolorbox{card}[1][]{
+  enhanced,colback=white,colframe=tsBorder,boxrule=0.6pt,arc=3.5pt,
+  top=4.5pt,bottom=4.5pt,left=7pt,right=7pt,fonttitle=\footnotesize\bfseries\color{tsDark},
+  coltitle=tsDark,attach title to upper={\par\vspace{2pt}},before skip=3pt,after skip=3pt,title={#1}
+}
+\newtcolorbox{darkcard}{
+  enhanced,colback=tsDark,colframe=tsDark,arc=4pt,
+  top=6pt,bottom=6pt,left=6pt,right=6pt,halign=center,valign=center,before skip=2pt,after skip=2pt
+}
+\newtcolorbox{alertcard}[1][]{
+  enhanced,colback=tsAmberBg!60,colframe=tsAmber,boxrule=0.7pt,leftrule=3pt,arc=3pt,
+  top=4pt,bottom=4pt,left=7pt,right=7pt,fonttitle=\footnotesize\bfseries\color{tsRed},
+  coltitle=tsRed,attach title to upper={\par\vspace{2pt}},before skip=3pt,after skip=3pt,title={#1}
+}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{tsDark},
+  backgroundcolor=\color{white},
+  frame=single,rulecolor=\color{tsBorder},framesep=5pt,
+  breaklines=true,showstringspaces=false,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {µ}{{\textmu}}1 {³}{{$^3$}}1
+}
+
+\newcommand{\ugm}{\textmu g/m\textsuperscript{3}}
+\newcommand{\code}[1]{\texttt{\color{tsTeal}#1}}
+
+\begin{document}
+
+% ============================================================================
+% SLIDE 1 : TITRE
+% ============================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[tsDark] (current page.south west) rectangle (current page.north east);
+  \fill[tsMint] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+  % Ligne de signal décorative
+  \draw[tsMint,opacity=0.16,line width=2.4pt]
+    ([yshift=2.2cm]current page.south east) --
+    ([xshift=-3.6cm,yshift=2.2cm]current page.south east) --
+    ([xshift=-4.3cm,yshift=4.0cm]current page.south east) --
+    ([xshift=-5.1cm,yshift=1.4cm]current page.south east) --
+    ([xshift=-5.8cm,yshift=2.9cm]current page.south east) --
+    ([xshift=-9.0cm,yshift=2.9cm]current page.south east);
+  % Logo
+  \begin{scope}[shift={([xshift=1.8cm,yshift=-1.9cm]current page.north west)}]
+    \draw[tsMint,line width=2pt] (0,0) circle (0.5cm);
+    \draw[tsMint,line width=1.8pt,line cap=round,line join=round]
+      (-0.38,0) -- (-0.2,0) -- (-0.1,-0.25) -- (0.06,0.3) -- (0.17,-0.12) -- (0.38,0);
+    \node[anchor=west,font=\Large\bfseries,text=white] at (0.75,0) {TangerScope};
+  \end{scope}
+  \node[anchor=north west,text=tsMint,font=\footnotesize\bfseries]
+    at ([xshift=1.3cm,yshift=-2.85cm]current page.north west)
+    {EMSI TANGER \quad\textbar\quad PROJET BIG DATA \quad\textbar\quad SUJET 6};
+  \node[anchor=north west,text=white,font=\fontsize{27}{31}\selectfont\bfseries,align=left,text width=12.5cm]
+    at ([xshift=1.3cm,yshift=-3.45cm]current page.north west)
+    {Observatoire de la qualité de vie urbaine à Tanger};
+  \node[anchor=north west,text=white!85!tsMint,font=\normalsize,align=left,text width=12cm]
+    at ([xshift=1.3cm,yshift=-5.55cm]current page.north west)
+    {Détection en flux, stockage distribué, analyse annuelle et comparaison aux repères de l'OMS};
+  \node[anchor=south west,text=white!75!tsMint,font=\footnotesize]
+    at ([xshift=1.3cm,yshift=0.85cm]current page.south west)
+    {Encadrant : \textbf{M.~Badir} \quad\textbar\quad Équipe TangerScope \quad\textbar\quad Déc. 2026};
+  \node[anchor=south east,text=tsMint,font=\scriptsize\bfseries]
+    at ([xshift=-0.85cm,yshift=0.85cm]current page.south east)
+    {SIMULATIONS \& SOURCES SÉPARÉES};
+\end{tikzpicture}
+\end{frame}
+}
+
+% ============================================================================
+% SLIDE 2 : PLAN
+% ============================================================================
+\begin{frame}{Plan de la soutenance}{Parcours clair en cinq temps (8 à 10 minutes + démo)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{card}[1. Problématique \& données]
+      \footnotesize Pourquoi détecter un pic \emph{avant} de moyenner\,?\\
+      Trois jeux de données strictement séparés.
+    \end{card}
+    \vspace{0.12cm}
+    \begin{card}[2. Architecture Big Data]
+      \footnotesize Kafka \textrightarrow{} Spark Streaming \textrightarrow{} HDFS \textrightarrow{} Batch/Hive \& HBase.
+    \end{card}
+    \vspace{0.12cm}
+    \begin{card}[3. Démonstration en direct]
+      \footnotesize Script autonome (\code{run\_demo.py}) et tableau de bord hors ligne.
+    \end{card}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{card}[4. Résultats annuels \& OMS]
+      \footnotesize Indice mensuel (nov. 2026), corrélations trafic/saisons et repères OMS 2021.
+    \end{card}
+    \vspace{0.12cm}
+    \begin{card}[5. Sources réelles \& limites]
+      \footnotesize 31 entrées publiques isolées, limites méthodologiques et perspectives.
+    \end{card}
+    \vspace{0.12cm}
+    \begin{alertcard}[Règle d'or]
+      \footnotesize Toujours citer la \textbf{série}, la \textbf{période} et l'\textbf{unité} avant d'avancer un chiffre.
+    \end{alertcard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 3 : LE CAS CLÉ (POURQUOI LE STREAMING ?)
+% ============================================================================
+\begin{frame}{La question clé : pourquoi détecter avant d'agréger\,?}{Mghogha (\code{TNG-01}), 1\textsuperscript{er} novembre 2026 de 08\,h\,00 à 08\,h\,45 UTC}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.56\textwidth}
+    \begin{table}
+      \centering\small
+      \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Heure UTC} & \textbf{PM$_{2,5}$} & \textbf{Bruit} & \textbf{pH} & \textbf{Statut} \\
+        \midrule
+        \rowcolor{tsAmberBg}
+        \textbf{08\,h\,00} & \textbf{94,6} & \textbf{77,6} & 7,09 & \textcolor{tsRed}{\textbf{ALERTE}} \\
+        08\,h\,15 & 40,4 & 73,2 & 7,30 & normal \\
+        08\,h\,30 & 54,4 & 74,4 & 7,04 & normal \\
+        08\,h\,45 & 52,4 & 77,0 & 7,45 & normal \\
+        \midrule
+        \textbf{Moy. 08\,h} & \textbf{60,45} & \textbf{75,55} & 7,22 & \textcolor{tsAmber}{\textbf{MANQUÉE}} \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \begin{alertcard}[Règle d'alerte du sujet (inégalités strictes)]
+      $\mathbf{\text{PM}_{2,5} > 75\;\text{\ugm{}}\quad \text{ET} \quad \text{bruit} > 70\;\text{dB}}$\\
+      sur la \textbf{même observation} (lieu et instant identiques).
+    \end{alertcard}
+  \end{column}
+  \begin{column}{0.40\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar, bar width=15pt, bar shift=0pt,
+        width=\textwidth, height=4.4cm,
+        ymin=0, ymax=110,
+        ylabel={PM$_{2,5}$ (\ugm{})},
+        symbolic x coords={08h00,08h15,08h30,08h45,Moy.},
+        xtick={08h00,08h15,08h30,08h45,Moy.},
+        tick label style={font=\scriptsize},
+        label style={font=\scriptsize\bfseries,color=tsDark},
+        enlarge x limits=0.14,
+        nodes near coords, every node near coord/.append style={font=\tiny}
+      ]
+        \addplot[fill=tsAmber,draw=tsAmber] coordinates {(08h00,94.6)};
+        \addplot[fill=tsTeal,draw=tsTeal] coordinates {(08h15,40.4)(08h30,54.4)(08h45,52.4)};
+        \addplot[fill=tsDark,draw=tsDark] coordinates {(Moy.,60.45)};
+        \draw[tsRed,thick,dashed] (axis cs:08h00,75) -- (axis cs:Moy.,75)
+          node[pos=0.95,above,anchor=south east,font=\tiny\bfseries,text=tsRed]{Seuil : 75};
+      \end{axis}
+    \end{tikzpicture}
+    \centering\footnotesize\color{tsSlate}
+    En testant la moyenne (60,45\,\ugm{}), le pic disparaît !
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 4 : LES TROIS JEUX DE DONNÉES
+% ============================================================================
+\begin{frame}{Trois jeux de données, trois usages strictement séparés}{Ne jamais fusionner des simulations et des publications d'échelles différentes}
+\vspace{0.25cm}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.31\textwidth}
+    \begin{darkcard}
+      {\fontsize{26}{28}\selectfont\bfseries\color{tsMint}384}\\[5pt]
+      {\small\bfseries\color{white}Flux court (24 h)}\\[4pt]
+      {\scriptsize\color{white!80!tsMint}1\textsuperscript{er}--2 nov. 2026 UTC\\4 stations $\times$ 96 créneaux}
+    \end{darkcard}
+    \vspace{0.2cm}
+    \begin{card}
+      \footnotesize\textbf{Usage :} Kafka, Spark Streaming, archive HDFS, lot Parquet/Hive et historique HBase.
+    \end{card}
+  \end{column}
+  \begin{column}{0.31\textwidth}
+    \begin{darkcard}
+      {\fontsize{26}{28}\selectfont\bfseries\color{tsMint}140\,160}\\[5pt]
+      {\small\bfseries\color{white}Année simulée}\\[4pt]
+      {\scriptsize\color{white!80!tsMint}Déc. 2025 -- Nov. 2026 UTC\\365 jours complets}
+    \end{darkcard}
+    \vspace{0.2cm}
+    \begin{card}
+      \footnotesize\textbf{Usage :} 48 indices mensuels, 16 corrélations trafic/saisons et repères OMS 2021.
+    \end{card}
+  \end{column}
+  \begin{column}{0.31\textwidth}
+    \begin{tcolorbox}[enhanced,colback=tsAmber,colframe=tsAmber,arc=4pt,
+      top=8pt,bottom=8pt,left=8pt,right=8pt,halign=center,valign=center]
+      {\fontsize{26}{28}\selectfont\bfseries\color{white}31}\\[5pt]
+      {\small\bfseries\color{white}Sources publiques}\\[4pt]
+      {\scriptsize\color{white!90}2024 et déc. 2026\\CERNS, Amendis, Aéroport}
+    \end{tcolorbox}
+    \vspace{0.2cm}
+    \begin{card}
+      \footnotesize\textbf{Usage :} Contexte réel documentaire sur topic Kafka isolé (\code{tanger.published}).
+    \end{card}
+  \end{column}
+\end{columns}
+\vspace{0.35cm}
+\centering\small\textbf{\color{tsDark}4 quartiers virtuels :}
+\code{TNG-01} Mghogha \textperiodcentered{}
+\code{TNG-02} Centre-ville \textperiodcentered{}
+\code{TNG-03} Malabata \textperiodcentered{}
+\code{TNG-04} Marshan
+\end{frame}
+
+% ============================================================================
+% SLIDE 5 : ARCHITECTURE BIG DATA
+% ============================================================================
+\begin{frame}{Architecture complète du pipeline}{Deux parcours sur HDFS + une branche documentaire isolée}
+\centering
+\begin{tikzpicture}[
+  scale=0.88, transform shape,
+  node distance=0.36cm and 0.42cm,
+  box/.style={draw=tsDark,thick,rounded corners=3pt,fill=white,minimum height=0.82cm,
+    minimum width=1.9cm,align=center,font=\scriptsize},
+  store/.style={draw=tsTeal,thick,rounded corners=3pt,fill=tsLightTeal,minimum height=0.82cm,
+    minimum width=1.9cm,align=center,font=\scriptsize},
+  warn/.style={draw=tsAmber,thick,rounded corners=3pt,fill=tsAmberBg!70,minimum height=0.76cm,
+    minimum width=2.3cm,align=center,font=\scriptsize},
+  arr/.style={-{Stealth[length=2mm]},thick,color=tsDark}
+]
+  % A
+  \node[anchor=west,font=\scriptsize\bfseries\color{tsTeal}] at (-1.0, 0.72) {A. Flux court (24 h — 384 lignes)};
+  \node[box] (p1) at (0,0) {\textbf{sensors.py}\\JSON};
+  \node[box,right=of p1] (k1) {\textbf{Kafka 3.9.1}\\\code{tanger.sensors}};
+  \node[box,right=of k1] (s1) {\textbf{Spark Stream}\\\code{classify()}};
+  \node[store,right=of s1] (l1) {\textbf{Sorties JSON}\\par statut};
+  \node[store,right=of l1] (h1) {\textbf{HDFS}\\vérifié (\code{cmp})};
+  \draw[arr] (p1)--(k1); \draw[arr] (k1)--(s1); \draw[arr] (s1)--(l1); \draw[arr] (l1)--(h1);
+
+  \node[box,below=0.5cm of l1] (hb) {\textbf{HBase 2.5.16}\\clé inversée};
+  \node[box,below=0.5cm of h1] (b1) {\textbf{Spark Batch}\\Parquet + Hive};
+  \draw[arr] (h1.south west) -- ++(0,-0.2) -| (hb.north);
+  \draw[arr] (h1)--(b1);
+
+  % B
+  \node[anchor=west,font=\scriptsize\bfseries\color{tsTeal}] at (-1.0, -2.28) {B. Année simulée (365 jours — 140\,160 lignes)};
+  \node[box] (y1) at (0,-2.95) {\textbf{year.py}\\+ trafic};
+  \node[store,right=of y1] (h2) {\textbf{HDFS}\\JSON/Parquet};
+  \node[box,right=of h2] (sq) {\textbf{Spark SQL}\\Hive};
+  \node[store,right=of sq] (om) {\textbf{exposure.py}\\OMS 2021};
+  \node[box,right=of om] (db) {\textbf{Dashboard}\\HTML autonome};
+  \draw[arr] (y1)--(h2); \draw[arr] (h2)--(sq);
+  \draw[arr] (sq.north) -- ++(0,0.28) -| (db.north);
+  \draw[arr,dashed,tsTeal] (y1.south) -- ++(0,-0.28) -| (om.south);
+
+  % C
+  \node[anchor=west,font=\scriptsize\bfseries\color{tsAmber}] at (-1.0, -4.15) {C. Sources publiques (31 entrées — isolées)};
+  \node[warn] (c1) at (0.35,-4.82) {\textbf{data/*.csv}\\CERNS / Amendis / Bruit};
+  \node[warn,right=0.65cm of c1] (c2) {\textbf{published.py}\\Rapport hors ligne};
+  \node[warn,right=0.65cm of c2] (c3) {\textbf{Kafka isolé}\\\code{tanger.published}};
+  \draw[arr,tsAmber] (c1)--(c2); \draw[arr,tsAmber] (c2)--(c3);
+\end{tikzpicture}
+\vspace{0.1cm}
+\scriptsize\color{tsSlate}
+Environnement Docker local : 1 broker Kafka, 1 DataNode HDFS (\code{replication=1}), Spark \code{local[2]}, metastore Derby.
+\end{frame}
+
+% ============================================================================
+% SLIDE 6 : COLLECTE, VALIDATION & KAFKA
+% ============================================================================
+\begin{frame}[fragile]{Collecte JSON, validation stricte et Kafka}{Contrat de qualité appliqué avant toute analyse}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \textbf{\scriptsize Message émis à 08\,h\,00 (Mghogha)}
+    \begin{lstlisting}[basicstyle=\ttfamily\scriptsize\color{tsDark}]
+{
+  "station": "TNG-01", "district": "Mghogha",
+  "ts": "2026-11-01T08:00:00+00:00",
+  "units": {"pm25":"µg/m³", "noise":"dB", "ph":"pH"},
+  "pm25": 94.6, "noise": 77.6, "ph": 7.09
+}
+    \end{lstlisting}
+    \vspace{0.08cm}
+    \begin{card}[Rôle de Kafka]
+      \scriptsize Découple l'émission (\code{sensors.py}) de la lecture (Spark). Chaque message est identifié par \textbf{topic + partition + offset}.
+    \end{card}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{card}[Ce que vérifie \code{clean()}]
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item Unités exactes (\ugm{}, dB, pH)
+        \item Date ISO-8601 avec fuseau horaire
+        \item Cohérence station $\leftrightarrow$ quartier
+        \item Types numériques stricts (pas de texte ni booléen)
+        \item Bornes : PM$_{2,5}\in[0,5000]$, bruit $\in[0,200]$, pH $\in[0,14]$ (rejette \code{NaN} / $\pm\infty$)
+      \end{itemize}
+    \end{card}
+    \vspace{0.08cm}
+    \begin{alertcard}[Sortie Spark Streaming (384 lignes)]
+      \scriptsize \textbf{383} \code{normal} \quad\textbar\quad \textbf{1} \code{alert} \quad\textbar\quad \textbf{0} \code{invalid}\\
+      Reprise garantie via \code{/data/checkpoint}.
+    \end{alertcard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 7 : HDFS, BATCH PARQUET & HIVE
+% ============================================================================
+\begin{frame}{Stockage distribué : HDFS, Parquet et Hive}{Du flux brut aux bilans horaires, journaliers et mensuels}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{card}[HDFS : archivage vérifié]
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item Copie vers \code{/tangerscope/stream/.../sensors.jsonl}
+        \item Contrôle octet par octet (\code{cmp}) après relecture
+        \item \textbf{Incident résolu :} capacité nulle corrigée via \code{hdfs://namenode:9000} (\code{hadoop.override.yaml})
+      \end{itemize}
+    \end{card}
+    \vspace{0.08cm}
+    \begin{card}[Spark Batch (\code{batch.py})]
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item \code{distinct()} supprime les doublons exacts
+        \item Arrêt explicite en cas de conflit (\code{station}, \code{ts})
+        \item \textbf{96} groupes horaires et \textbf{8} groupes journaliers (64 + 32)
+      \end{itemize}
+    \end{card}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{card}[Parquet + Catalogue Hive]
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item Format \textbf{colonnaire} : lecture rapide par indicateur
+        \item Tables externes : \code{hourly} et \code{daily}
+        \item Vue \code{monthly.sql} : moyennes \textbf{pondérées par effectifs}
+      \end{itemize}
+    \end{card}
+    \vspace{0.08cm}
+    \begin{tcolorbox}[enhanced,colback=tsDark,colframe=tsDark,arc=4pt,top=5pt,bottom=5pt,left=6pt,right=6pt,before skip=2pt,after skip=2pt]
+      \color{white}\scriptsize
+      \textbf{\textcolor{tsMint}{Formule de l'indice mensuel (/100)}}\\[3pt]
+      $p_{\text{air}}=\frac{\text{PM}_{2,5}}{75},\;
+       p_{\text{bruit}}=\frac{\text{dB}-40}{40},\;
+       p_{\text{eau}}=\frac{|\text{pH}-7|}{2}$ bornées dans $[0,1]$\\[3pt]
+      $\text{Score}=100\times\!\left(1-\frac{p_{\text{air}}+p_{\text{bruit}}+p_{\text{eau}}}{3}\right)$
+    \end{tcolorbox}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 8 : HBASE CLÉ INVERSÉE
+% ============================================================================
+\begin{frame}{HBase : accès immédiat à la dernière mesure}{Clé de ligne composite à horodatage inversé}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.52\textwidth}
+    \begin{card}[Modèle \code{tangerscope\_sensors}]
+      \footnotesize
+      \textbf{Clé :} \code{station\#}$(2^{63}-1-t_{\text{ms}})$ sur 19 chiffres\\
+      \textbf{Famille / colonne :} \code{m:json}\\[6pt]
+      \emph{Analogie (max = 999) :}
+      \begin{table}
+        \centering\footnotesize
+        \begin{tabular}{ccc}
+          \toprule
+          \textbf{Instant} & $999-t$ & \textbf{Clé triée} \\
+          \midrule
+          105 (récent) & 894 & \code{TNG-01\#894} (1\textsuperscript{re}) \\
+          103 & 896 & \code{TNG-01\#896} (2\textsuperscript{e}) \\
+          100 (ancien) & 899 & \code{TNG-01\#899} (3\textsuperscript{e}) \\
+          \bottomrule
+        \end{tabular}
+      \end{table}
+    \end{card}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \begin{card}[Relecture Java vérifiée (384 lignes)]
+      \scriptsize
+      Première ligne lue (2 nov. 07\,h\,45 UTC) :
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item \code{TNG-01} : 39,2\,\ugm{} \textbar{} 60,3\,dB (96 lignes)
+        \item \code{TNG-02} : 21,1\,\ugm{} \textbar{} 54,5\,dB (96 lignes)
+        \item \code{TNG-03} : 19,7\,\ugm{} \textbar{} 51,5\,dB (96 lignes)
+        \item \code{TNG-04} : \phantom{0}2,8\,\ugm{} \textbar{} 44,2\,dB (96 lignes)
+      \end{itemize}
+    \end{card}
+    \vspace{0.08cm}
+    \begin{alertcard}[Pourquoi ce choix\,?]
+      \scriptsize HBase trie les clés lexicographiquement : un scan par préfixe \code{TNG-01\#} renvoie directement le relevé le plus récent.
+    \end{alertcard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 9 : RÉSULTATS NOVEMBRE 2026
+% ============================================================================
+\begin{frame}{Résultats annuels : classement de novembre 2026}{140\,160 relevés simulés \textperiodcentered{} 2\,880 par quartier en novembre (Spark SQL / Hive)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.56\textwidth}
+    \begin{table}
+      \centering\small
+      \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Quartier} & \textbf{PM$_{2,5}$} & \textbf{Bruit} & \textbf{pH} & \textbf{Alertes} & \textbf{Score} \\
+        \midrule
+        Marshan      & 14,61 & 47,67 & 7,20 & 0  & \textbf{83,8} \\
+        Malabata     & 20,71 & 51,25 & 7,19 & 0  & \textbf{78,2} \\
+        Centre-ville & 28,47 & 56,00 & 7,20 & 0  & \textbf{70,7} \\
+        \rowcolor{tsAmberBg}
+        Mghogha      & 41,02 & 63,40 & 7,20 & 30 & \textbf{59,0} \\
+        \bottomrule
+      \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \begin{card}[Détail pour Mghogha (nov. 2026)]
+      \footnotesize
+      $p_{\text{air}} = 41{,}019/75 \approx 0{,}547$ \quad
+      $p_{\text{bruit}} = (63{,}401-40)/40 \approx 0{,}585$ \quad
+      $p_{\text{eau}} = |7{,}197-7|/2 \approx 0{,}099$\\[4pt]
+      $\Rightarrow\;\mathbf{100 \times (1 - 0{,}410) = 59{,}0 / 100}$
+    \end{card}
+  \end{column}
+  \begin{column}{0.40\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\textwidth, height=5.0cm,
+        ymin=53, ymax=89,
+        xtick={1,4,7,10,12},
+        xticklabels={Déc,Mar,Juin,Sep,Nov},
+        ylabel={Indice /100},
+        grid=major, grid style={dashed,tsBorder},
+        legend style={font=\tiny,at={(0.5,1.03)},anchor=south,legend columns=2},
+        every axis plot/.append style={thick},
+        tick label style={font=\scriptsize},
+        label style={font=\scriptsize\bfseries,color=tsDark}
+      ]
+        \addplot[tsTeal] coordinates {(1,82.4)(2,82.4)(3,82.5)(4,84.2)(5,84.1)(6,84.3)(7,85.2)(8,85.1)(9,85.3)(10,83.7)(11,83.8)(12,83.8)};
+        \addplot[tsBlue] coordinates {(1,76.8)(2,76.8)(3,76.8)(4,78.6)(5,78.6)(6,78.6)(7,79.4)(8,79.4)(9,79.5)(10,78.1)(11,78.0)(12,78.2)};
+        \addplot[tsSlate] coordinates {(1,69.2)(2,69.3)(3,69.2)(4,70.9)(5,70.9)(6,71.0)(7,71.9)(8,71.9)(9,71.9)(10,70.5)(11,70.5)(12,70.7)};
+        \addplot[tsAmber] coordinates {(1,57.6)(2,57.7)(3,57.6)(4,59.5)(5,59.4)(6,59.4)(7,60.2)(8,60.2)(9,60.3)(10,58.9)(11,59.0)(12,59.0)};
+        \legend{Marshan,Malabata,Centre-ville,Mghogha}
+      \end{axis}
+    \end{tikzpicture}
+    \centering\scriptsize\color{tsSlate}
+    Écart de 24,8 points entre Marshan et Mghogha.
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 10 : TRAFIC ET SAISONS
+% ============================================================================
+\begin{frame}{Trafic et saisons : interpréter une corrélation}{Corrélations linéaires de Pearson (Hiver, $n = 8\,640$ par quartier)}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.54\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar=3pt, bar width=12pt,
+        width=\textwidth, height=5.0cm,
+        ymin=0, ymax=1.02,
+        ylabel={Coefficient $r$},
+        symbolic x coords={Mghogha,Centre,Malabata,Marshan},
+        xtick=data,
+        nodes near coords, every node near coord/.append style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=3},
+        grid=major, grid style={dashed,tsBorder},
+        legend style={at={(0.5,1.03)},anchor=south,legend columns=2,column sep=10pt,font=\scriptsize,draw=tsBorder,fill=white},
+        tick label style={font=\scriptsize},
+        label style={font=\scriptsize\bfseries,color=tsDark}
+      ]
+        \addplot[fill=tsTeal,draw=tsTeal] coordinates {(Mghogha,0.595)(Centre,0.649)(Malabata,0.652)(Marshan,0.644)};
+        \addplot[fill=tsAmber,draw=tsAmber] coordinates {(Mghogha,0.858)(Centre,0.861)(Malabata,0.859)(Marshan,0.858)};
+        \legend{{$r$(trafic, PM$_{2,5}$)},{$r$(trafic, bruit)}}
+      \end{axis}
+    \end{tikzpicture}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \begin{card}[Mghogha : effet saisonnier]
+      \footnotesize
+      \begin{tabular}{lcc}
+        \textbf{Saison} & \textbf{PM$_{2,5}$} & \textbf{$r_{\text{bruit}}$} \\ \midrule
+        Hiver     & 43,98 & 0,858 \\
+        Printemps & 39,94 & 0,858 \\
+        Été       & 38,02 & 0,861 \\
+        Automne   & 41,00 & 0,858 \\
+      \end{tabular}
+    \end{card}
+    \vspace{0.2cm}
+    \begin{alertcard}[Corrélation $\neq$ causalité]
+      \footnotesize $r=0{,}858$ ne veut pas dire « 85,8\,\% du bruit vient des voitures ». Le simulateur partage les heures de pointe et ajoute +6\,\ugm{} en hiver.
+    \end{alertcard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 11 : REPÈRES OMS 2021
+% ============================================================================
+\begin{frame}{PM$_{2,5}$ face aux repères OMS 2021}{Un bon score pédagogique ne garantit pas une faible exposition}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.54\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar=3pt, bar width=12pt,
+        width=\textwidth, height=5.1cm,
+        ymin=0, ymax=52,
+        ylabel={PM$_{2,5}$ (\ugm{})},
+        symbolic x coords={Marshan,Malabata,Centre,Mghogha},
+        xtick=data,
+        nodes near coords, every node near coord/.append style={font=\tiny,/pgf/number format/fixed,/pgf/number format/precision=1},
+        grid=major, grid style={dashed,tsBorder},
+        legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\tiny,draw=tsBorder,fill=white},
+        tick label style={font=\scriptsize},
+        label style={font=\scriptsize\bfseries,color=tsDark}
+      ]
+        \addplot[fill=tsTeal,draw=tsTeal] coordinates {(Marshan,14.24)(Malabata,20.26)(Centre,28.26)(Mghogha,40.72)};
+        \addplot[fill=tsDark,draw=tsDark] coordinates {(Marshan,18.37)(Malabata,24.21)(Centre,32.39)(Mghogha,44.84)};
+        \addplot[tsAmber,very thick,dashed,sharp plot,update limits=false,nodes near coords={}] coordinates {(Marshan,15)(Mghogha,15)};
+        \addplot[tsRed,very thick,dotted,sharp plot,update limits=false,nodes near coords={}] coordinates {(Marshan,5)(Mghogha,5)};
+        \legend{Moy. annuelle,P99 (24 h),OMS P99 (15),OMS an (5)}
+      \end{axis}
+    \end{tikzpicture}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \begin{card}[Jours $> 15\,\text{\ugm{}}$ sur 365]
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item \textbf{Marshan :} \textbf{105 / 365} (0 alerte combinée)
+        \item Malabata : 365 / 365 (0 alerte)
+        \item Centre-ville : 365 / 365 (0 alerte)
+        \item Mghogha : 365 / 365 (365 alertes)
+      \end{itemize}
+    \end{card}
+    \vspace{0.08cm}
+    \begin{alertcard}[Méthode exacte (\code{exposure.py})]
+      \scriptsize 96 créneaux distincts/jour UTC, arithmétique \code{Decimal}, P99 = rang $\lceil 0{,}99\times 365\rceil = \mathbf{362^{\text{e}}}$ valeur croissante.
+    \end{alertcard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 12 : SOURCES PUBLIQUES RÉELLES
+% ============================================================================
+\begin{frame}{Sources publiques réelles à Tanger (31 entrées)}{Contexte documentaire conservé hors des simulations}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.54\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar, bar width=4.6pt, bar shift=0pt,
+        width=\textwidth, height=4.9cm,
+        ymin=0, ymax=18.8,
+        ylabel={PM$_{2,5}$ (\ugm{})},
+        xlabel={Décembre 2026 (orange = jour incomplet)},
+        xtick={2,5,8,11,14,17,20,22},
+        tick label style={font=\scriptsize},
+        label style={font=\scriptsize\bfseries,color=tsDark},
+        grid=major, grid style={dashed,tsBorder},
+        legend style={at={(0.5,1.03)},anchor=south,legend columns=2,column sep=6pt,font=\tiny,draw=tsBorder,fill=white}
+      ]
+        \addplot[fill=tsTeal,draw=tsTeal] coordinates {
+          (3,12.1)(4,13.6)(5,13.8)(6,10.7)(7,10.0)(8,10.3)(9,10.5)(10,9.0)
+          (11,10.2)(12,8.9)(13,11.6)(15,13.0)(16,10.8)(18,16.3)(19,10.1)(20,8.9)(21,9.7)
+        };
+        \addplot[fill=tsAmber,draw=tsAmber] coordinates {(2,10.7)(14,10.5)(17,10.9)(22,8.9)};
+        \addplot[tsDark,dashed,thick,sharp plot,update limits=false] coordinates {(2,11.15)(22,11.15)};
+        \legend{Complet (24 h),Incomplet,{Moy. 17 j : 11,15}}
+      \end{axis}
+    \end{tikzpicture}
+    \centering\scriptsize\color{tsSlate}CERNS : 21 synthèses, 17 jours complets (24 h).
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \begin{card}[Eau — Amendis Tanger (2024)]
+      \scriptsize 9 plages annuelles du réseau (non localisées par quartier) : pH \textbf{6,7 -- 8,0}, dureté 13,5 -- 19,7\,\textdegree f, nitrates 0,32 -- 6,62\,mg/L.
+    \end{card}
+    \vspace{0.08cm}
+    \begin{card}[Bruit — Aéroport Ibn Battouta]
+      \scriptsize \textbf{53,4\,dB(A)} ($L_{\text{Aeq}}$) mesuré le 25 oct. 2024 pendant \textbf{5\,min\,55\,s} uniquement.
+    \end{card}
+    \vspace{0.08cm}
+    \begin{alertcard}[Pourquoi isolées\,?]
+      \scriptsize Dates, lieux et durées incompatibles : aucune fusion dans l'indice par quartier.
+    \end{alertcard}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 13 : DÉMONSTRATION LIVE
+% ============================================================================
+\begin{frame}[fragile]{Démonstration en direct}{Deux formats prêts, 100\,\% hors ligne et sans risque}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{card}[1. Démo terminal interactive]
+      \begin{lstlisting}
+python deliverables/demo/run_demo.py
+      \end{lstlisting}
+      \footnotesize
+      \begin{itemize}
+        \item Rejet des messages invalides (\code{clean()})
+        \item Pic 08\,h (94,6) vs moyenne (60,45)
+        \item Clés inversées HBase (\code{TNG-01\#})
+        \item Vérification manuelle du score 59,0
+        \item Repères OMS et sources publiques
+      \end{itemize}
+    \end{card}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{card}[2. Tableau de bord autonome]
+      \footnotesize Fichier : \code{docs/TangerScope-Dashboard.html}\\[4pt]
+      5 onglets interactifs + export CSV (Excel FR) :
+      \begin{enumerate}
+        \item Bilan mensuel (nov. 2026)
+        \item Trafic et saisons
+        \item Stations et alertes (384 lignes)
+        \item Sources publiques (31 entrées)
+        \item PM$_{2,5}$ et repères OMS
+      \end{enumerate}
+    \end{card}
+  \end{column}
+\end{columns}
+\vspace{0.12cm}
+\centering\footnotesize\textcolor{tsTeal}{\textbf{Vérifications :}} 9/9 tests unitaires \textperiodcentered{} 0 écart SQLite vs Spark SQL \textperiodcentered{} 384 lignes HDFS \& HBase.
+\end{frame}
+
+% ============================================================================
+% SLIDE 14 : LIMITES ET PERSPECTIVES
+% ============================================================================
+\begin{frame}{Limites assumées et perspectives}{Transformer un prototype académique en observatoire réel}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \begin{alertcard}[Limites actuelles]
+      \footnotesize
+      \begin{itemize}
+        \item Mesures simulées (non représentatives de la ville réelle)
+        \item Bruit en moyenne arithmétique (pas de $L_{\text{eq}}$ / $L_{\text{den}}$)
+        \item pH insuffisant pour juger la potabilité
+        \item Indice pédagogique à poids égaux (1/3)
+        \item Cluster Docker mono-n\oe ud (\code{replication=1})
+      \end{itemize}
+    \end{alertcard}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \begin{card}[Prochaines étapes]
+      \footnotesize
+      \begin{itemize}
+        \item Intégrer des capteurs réels synchronisés (OpenAQ v3 / IoT)
+        \item Calculer $L_{\text{eq}}$ énergétique et normaliser les unités
+        \item Déployer en multi-n\oe uds (YARN, réplication $\ge 3$, PostgreSQL)
+        \item Relier le dashboard en direct via API sur HBase
+        \item Ajouter \code{.gitattributes} et \code{tzdata} (portabilité Windows)
+      \end{itemize}
+    \end{card}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ============================================================================
+% SLIDE 15 : CONCLUSION
+% ============================================================================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[tsDark] (current page.south west) rectangle (current page.north east);
+  \fill[tsMint] (current page.south west) rectangle ([xshift=0.35cm]current page.north west);
+  \node[anchor=west,text=tsMint,font=\small\bfseries]
+    at ([xshift=1.4cm,yshift=2.75cm]current page.west) {CONCLUSION};
+  \node[anchor=west,text=white,font=\fontsize{21}{26}\selectfont\bfseries,text width=12.8cm,align=left]
+    at ([xshift=1.4cm,yshift=0.55cm]current page.west)
+    {« Détecter chaque alerte à la volée sans perdre la tendance annuelle, tout en séparant rigoureusement simulation et réalité. »};
+  \node[anchor=west,text=white!80!tsMint,font=\small]
+    at ([xshift=1.4cm,yshift=-1.6cm]current page.west)
+    {Merci pour votre attention — Place aux questions du jury !};
+  \node[anchor=south west,text=tsMint,font=\footnotesize]
+    at ([xshift=1.4cm,yshift=0.8cm]current page.south west)
+    {EMSI Tanger \textperiodcentered{} Big Data (Sujet 6) \textperiodcentered{} TangerScope};
+\end{tikzpicture}
+\end{frame}
+}
+
+% ============================================================================
+% SLIDE 16 : ANNEXES (Q&A)
+% ============================================================================
+\begin{frame}{Annexe : questions fréquentes du jury (mémo)}{Réponses rapides en 15 secondes}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
+    \footnotesize
+    \textbf{\textcolor{tsTeal}{1. Pourquoi Kafka avant Spark\,?}}\\
+    Tampon durable qui découple le producteur et permet de rejouer le flux.
+
+    \vspace{0.22cm}
+    \textbf{\textcolor{tsTeal}{2. Pourquoi 96 h et 8 j sur 24 h\,?}}\\
+    4 stations $\times$ 24\,h = 96 groupes ; le flux traverse 2 dates UTC (64 + 32 créneaux) = 8 groupes journaliers.
+
+    \vspace{0.22cm}
+    \textbf{\textcolor{tsTeal}{3. Pourquoi 59,5 vs 59,0 à Mghogha\,?}}\\
+    59,5 vient du flux court (96 relevés, sans ajout saisonnier) ; 59,0 du mois complet (2\,880 relevés, automne +3\,\ugm{}).
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    \footnotesize
+    \textbf{\textcolor{tsTeal}{4. Pourquoi 91,0/80,1 vs 94,6/77,6\,?}}\\
+    Même \code{seed=42}, heure de départ différente : \code{demo.py} démarre à 00\,h\,00, \code{live.sh} à 08\,h\,00.
+
+    \vspace{0.22cm}
+    \textbf{\textcolor{tsTeal}{5. Que se passe-t-il si le DataNode tombe\,?}}\\
+    Avec \code{replication=1} sur 1 seul DataNode, les données deviennent indisponibles (perte si disque détruit).
+
+    \vspace{0.22cm}
+    \textbf{\textcolor{tsTeal}{6. OpenAQ est-il utilisé dans les résultats\,?}}\\
+    Non : le script \code{openaq\_import.py} est optionnel. Les 21 synthèses air réelles viennent de \textbf{CERNS}.
+  \end{column}
+\end{columns}
+\end{frame}
+
+\end{document}

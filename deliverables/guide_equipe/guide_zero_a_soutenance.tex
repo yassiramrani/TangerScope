@@ -1,0 +1,527 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{textcomp}
+\usepackage{microtype}
+\usepackage[a4paper,left=1.85cm,right=1.85cm,top=1.75cm,bottom=1.75cm,headheight=18pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{listings}
+\usepackage[colorlinks=true,linkcolor=tsTeal,urlcolor=tsTeal,
+  pdftitle={TangerScope — Guide de zéro à la soutenance},
+  pdfauthor={Équipe TangerScope, EMSI Tanger}]{hyperref}
+
+% --- Palette TangerScope ---
+\definecolor{tsDark}{HTML}{0D3538}
+\definecolor{tsTeal}{HTML}{13796D}
+\definecolor{tsLightTeal}{HTML}{E2F3EC}
+\definecolor{tsMint}{HTML}{BAFFBF}
+\definecolor{tsAmber}{HTML}{D86E36}
+\definecolor{tsAmberBg}{HTML}{FCE6CC}
+\definecolor{tsSlate}{HTML}{516B6D}
+\definecolor{tsBg}{HTML}{F2F5F4}
+\definecolor{tsBorder}{HTML}{CCD9D6}
+\definecolor{tsRed}{HTML}{A34515}
+
+\titleformat{\chapter}[display]
+  {\normalfont\color{tsDark}\bfseries}
+  {\filleft\fontsize{36}{38}\selectfont\color{tsTeal!35}\thechapter}
+  {-2ex}
+  {\Huge\color{tsDark}}
+  [\vspace{3pt}{\color{tsTeal}\titlerule[1.3pt]}]
+\titlespacing*{\chapter}{0pt}{-24pt}{10pt}
+\titleformat{\section}{\Large\bfseries\color{tsDark}}{\thesection}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{tsTeal}}{\thesubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{tsSlate}\textbf{TangerScope} — Guide de zéro à la soutenance}
+\fancyhead[R]{\small\color{tsSlate}Équipe EMSI Tanger}
+\fancyfoot[L]{\small\color{tsSlate}Expliqué sans jargon — prêt à lire en 20 minutes}
+\fancyfoot[R]{\small\bfseries\color{tsDark}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{tsBorder}\leaders\hrule height \headrulewidth\hfill}}
+
+\newtcolorbox{analogy}[1][]{
+  enhanced,colback=tsLightTeal,colframe=tsTeal,boxrule=0.7pt,leftrule=3.5pt,arc=3pt,
+  fonttitle=\bfseries\color{tsDark},coltitle=tsDark,attach title to upper={\par\smallskip},
+  top=7pt,bottom=7pt,left=9pt,right=9pt,title={Analogie simple : #1}
+}
+\newtcolorbox{trapbox}[1][]{
+  enhanced,colback=tsAmberBg!60,colframe=tsAmber,boxrule=0.7pt,leftrule=3.5pt,arc=3pt,
+  fonttitle=\bfseries\color{tsRed},coltitle=tsRed,attach title to upper={\par\smallskip},
+  top=7pt,bottom=7pt,left=9pt,right=9pt,title={Piège à éviter : #1}
+}
+\newtcolorbox{saybox}[1][]{
+  enhanced,colback=tsBg,colframe=tsDark,boxrule=0.7pt,leftrule=3.5pt,arc=3pt,
+  fonttitle=\bfseries\color{tsDark},coltitle=tsDark,attach title to upper={\par\smallskip},
+  top=7pt,bottom=7pt,left=9pt,right=9pt,title={Phrase prête à dire au jury : #1}
+}
+\newtcolorbox{qabox}[1][]{
+  enhanced,colback=white,colframe=tsBorder,boxrule=0.6pt,leftrule=3pt,
+  borderline west={3pt}{0pt}{tsTeal},arc=2pt,
+  fonttitle=\small\bfseries\color{tsDark},coltitle=tsDark,attach title to upper={\par\smallskip},
+  top=6pt,bottom=6pt,left=9pt,right=9pt,title={#1}
+}
+
+\lstset{
+  backgroundcolor=\color{tsBg},basicstyle=\ttfamily\small\color{tsDark},
+  frame=single,rulecolor=\color{tsBorder},framesep=5pt,breaklines=true,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {µ}{{\textmu}}1 {³}{{$^3$}}1
+}
+
+\newcommand{\ugm}{\textmu g/m\textsuperscript{3}}
+\newcommand{\code}[1]{\texttt{\color{tsTeal}#1}}
+
+\begin{document}
+
+% ============================================================================
+% COUVERTURE
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[tsDark] (current page.north west) rectangle ([yshift=-10cm]current page.north east);
+  \fill[tsMint] ([yshift=-10cm]current page.north west) rectangle ([yshift=-10.2cm]current page.north east);
+  \node[anchor=north west,text=tsMint,font=\small\bfseries]
+    at ([xshift=2.2cm,yshift=-3.2cm]current page.north west)
+    {EMSI TANGER \quad\textbar\quad GUIDE PÉDAGOGIQUE D'ÉQUIPE \quad\textbar\quad BIG DATA};
+  \node[anchor=north west,text=white,font=\fontsize{34}{38}\selectfont\bfseries,text width=16cm]
+    at ([xshift=2.2cm,yshift=-4.3cm]current page.north west)
+    {TangerScope\\expliqué de zéro};
+  \node[anchor=north west,text=white!85!tsMint,font=\Large,text width=15cm]
+    at ([xshift=2.2cm,yshift=-7.4cm]current page.north west)
+    {Tout comprendre sans jargon — des fichiers JSON jusqu'au jury\\(Kafka, Spark, HDFS, Parquet, Hive, HBase, OMS et sources réelles)};
+\end{tikzpicture}
+
+\vspace*{10.4cm}
+
+\begin{analogy}[À qui s'adresse ce guide\,?]
+  Tu n'as pas écrit le code\,? Tu as oublié la différence entre HDFS et HBase\,? Tu passes devant le jury dans une heure\,? \textbf{Ce guide est fait pour toi.} Chaque notion technique est expliquée avec des mots simples, des comparaisons du quotidien et des phrases prêtes à dire à l'oral.
+\end{analogy}
+
+\vspace{0.7cm}
+
+\begin{table}[H]
+  \centering
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Temps disponible} & \textbf{Parcours conseillé} \\
+    \midrule
+    \textbf{10 minutes (urgence)} & Chapitre 1, Chapitre 5 (les 3 pièges) et la Fiche mémo finale. \\
+    \textbf{25 minutes (complet)} & Lire tous les chapitres dans l'ordre, du 1 au 9. \\
+    \textbf{Répétition à 4} & Chapitre 7 (rôles), Chapitre 8 (questions du jury) et Chapitre 9 (quiz). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\vfill
+\begin{center}
+  \small\color{tsSlate}
+  Règle n\textsuperscript{o}\,1 : \textbf{comprendre une idée simple vaut mieux que réciter du vocabulaire compliqu\'e.}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% CHAPITRE 1 : L'IDÉE EN 2 MINUTES
+% ============================================================================
+\chapter{L'idée du projet en 2 minutes (sans jargon)}
+
+Imagine une ville comme Tanger. On veut répondre à une question toute simple~:
+\begin{center}
+  \large\bfseries\color{tsDark}
+  « Est-ce que l'air est pollué \emph{et} bruyant en même temps dans un quartier,\\et comment ça évolue au fil des mois\,? »
+\end{center}
+
+Pour cela, on a créé \textbf{4 stations virtuelles} (de faux capteurs gérés par ordinateur) placées dans 4 quartiers de Tanger :
+\begin{itemize}[noitemsep]
+  \item \code{TNG-01} : \textbf{Mghogha} (la plus polluée et bruyante dans la simulation — elle a un pic chaque matin à 08\,h\,00) ;
+  \item \code{TNG-02} : \textbf{Centre-ville} (niveau moyen-élevé) ;
+  \item \code{TNG-03} : \textbf{Malabata} (niveau moyen-bas) ;
+  \item \code{TNG-04} : \textbf{Marshan} (la plus calme dans la simulation).
+\end{itemize}
+
+Chaque station envoie une mesure \textbf{toutes les 15 minutes} contenant 3 informations :
+\begin{enumerate}[noitemsep]
+  \item \textbf{PM$_{2,5}$} (en \ugm{}) : les particules fines dans l'air (mauvaises pour les poumons) ;
+  \item \textbf{Bruit} (en dB) : le niveau sonore ;
+  \item \textbf{pH} : l'acidité de l'eau (autour de 7 = neutre).
+\end{enumerate}
+
+\begin{analogy}[Pourquoi on ne fait pas juste une moyenne\,?]
+  Imagine un élève qui a \textbf{0/20} à un examen crucial, puis \textbf{16}, \textbf{16} et \textbf{16} à trois petits contrôles. Sa moyenne est de \textbf{12/20} — tout semble normal, pourtant il a raté l'examen crucial !\\
+  Dans TangerScope, à \textbf{08\,h\,00 à Mghogha}, il y a un gros pic : \textbf{94,6\,\ugm{}} et \textbf{77,6\,dB} (alerte !). Les trois mesures suivantes redescendent (40,4 ; 54,4 ; 52,4). La moyenne de l'heure est \textbf{60,45\,\ugm{}} : si on vérifiait le seuil seulement sur la moyenne, \textbf{on raterait complètement l'alerte !}\\
+  C'est pour ça qu'on teste \textbf{chaque mesure dès son arrivée}, \emph{avant} de calculer les moyennes.
+\end{analogy}
+
+\section{Les 3 paquets de données (très important !)}
+Dans le projet, il y a \textbf{trois boîtes séparées} qu'on ne mélange \textbf{jamais} :
+\begin{table}[H]
+  \centering
+  \begin{tabularx}{\textwidth}{l l r X}
+    \toprule
+    \textbf{Boîte} & \textbf{Vrai ou faux\,?} & \textbf{Taille} & \textbf{À quoi elle sert} \\
+    \midrule
+    1. Flux court (24\,h) & \textbf{Simulé} & 384 lignes & Tester le temps réel (Kafka, Spark Streaming, HDFS, HBase). \\
+    2. Année complète & \textbf{Simulé} & 140\,160 lignes & Calculer les scores sur 12 mois, les saisons et comparer à l'OMS. \\
+    3. Sources publiques & \textbf{VRAI} & 31 lignes & Donner du contexte réel sur Tanger (CERNS, Amendis, aéroport). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{saybox}[Comment présenter le projet en 30 secondes]
+  « Nous voulons repérer quand un quartier subit à la fois trop de particules fines et trop de bruit, sans perdre les tendances sur un an. Nous testons chaque mesure dès son arrivée avant de calculer les moyennes. Quatre stations virtuelles valident toute notre chaîne Big Data, et nos 31 vraies données publiques restent clairement séparées. »
+\end{saybox}
+
+% ============================================================================
+% CHAPITRE 2 : CARTE DES FICHIERS
+% ============================================================================
+\chapter{Où trouver quoi dans le projet\,?}
+
+Il y a une cinquantaine de fichiers, mais seulement une poignée sont essentiels. Voici la carte simplifiée :
+
+\begin{table}[H]
+  \centering
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Fichier} & \textbf{Rôle expliqué simplement} \\
+    \midrule
+    \code{sensors.py} & Fabrique les fausses mesures des 4 stations et vérifie si elles sont valides (\code{clean()}) ou en alerte (\code{alert()}). \\
+    \code{stream.py} & Programme Spark qui écoute Kafka en direct et range chaque message dans \code{normal}, \code{alert} ou \code{invalid}. \\
+    \code{live.sh} & Lance Kafka, Spark et envoie les 384 mesures (une toutes les 0,2 s). \\
+    \code{check-hdfs.sh} & Copie les 384 résultats vers HDFS et vérifie qu'aucun octet ne manque. \\
+    \code{batch.py} / \code{batch.sh} & Nettoie, enlève les doublons, calcule les moyennes par heure/jour et sauvegarde en Parquet. \\
+    \code{hive\_job.py} / \code{monthly.sql} & Calcule l'indice mensuel sur 100 avec du SQL dans Hive. \\
+    \code{history.py} / \code{hbase/*} & Met les 384 mesures dans HBase avec la clé inversée pour lire la plus récente en premier. \\
+    \code{year.py} / \code{year\_spark.py} & Simule toute l'année (140\,160 mesures) avec du trafic routier et des saisons. \\
+    \code{exposure.py} & Compare les PM$_{2,5}$ de l'année aux seuils de santé de l'OMS 2021. \\
+    \code{published.py} / \code{data/*} & Lit les 31 vraies données publiques (CSV) sans les mélanger aux simulations. \\
+    \code{dashboard.py} / \code{dashboard.html} & Fabrique le tableau de bord interactif hors ligne. \\
+    \code{docs/TangerScope-Dashboard.html} & Le tableau de bord \textbf{déjà prêt} à ouvrir dans un navigateur ! \\
+    \code{deliverables/demo/run\_demo.py} & Notre script de démo interactive (marche sans Docker !). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 3 : LES BASES PYTHON ET JSON
+% ============================================================================
+\chapter{Python et JSON depuis zéro}
+
+\section{À quoi ressemble un message de capteur\,?}
+Un message est écrit au format \textbf{JSON} : c'est simplement un texte structuré avec des paires \code{"clé": valeur}.
+\begin{lstlisting}
+{
+  "station": "TNG-01",
+  "district": "Mghogha",
+  "ts": "2026-11-01T08:00:00+00:00",
+  "units": {"pm25": "µg/m³", "noise": "dB", "ph": "pH"},
+  "pm25": 94.6,
+  "noise": 77.6,
+  "ph": 7.09
+}
+\end{lstlisting}
+\begin{itemize}[noitemsep]
+  \item \code{"ts"} veut dire \emph{timestamp} (date et heure). \code{+00:00} indique l'heure universelle \textbf{UTC}.
+  \item \code{94.6} est un \textbf{nombre}. Si quelqu'un envoie \code{"94.6"} entre guillemets, c'est du \textbf{texte} — notre programme le rejette !
+  \item Ces 3 mesures regroupées comptent pour \textbf{un seul relevé}.
+\end{itemize}
+
+\section{Les 2 fonctions les plus importantes du code}
+\begin{itemize}
+  \item \textbf{\code{clean(row)} (le videur de boîte de nuit)} : il vérifie que les unités sont exactes, que la date a un fuseau horaire, que la station correspond au bon quartier, que les valeurs sont de vrais nombres (pas \code{NaN}, pas \code{"abc"}, pas \code{True}), et qu'elles sont réalistes (pH entre 0 et 14, bruit entre 0 et 200, PM$_{2,5}$ entre 0 et 5\,000). Si quelque chose cloche, il renvoie \code{None} $\rightarrow$ classé \code{invalid}.
+  \item \textbf{\code{alert(r)} (la sonnette d'alarme)} : elle renvoie Vrai uniquement si \textbf{PM$_{2,5} > 75$ ET bruit $> 70$} sur le \textbf{même} relevé. Attention : c'est \textbf{strictement supérieur}. À exactement \code{75.0} et \code{80.0}, il n'y a \textbf{pas} d'alerte !
+\end{itemize}
+
+\textbf{Astuce à connaître :} dans \code{exposure.py}, on utilise \code{Decimal} au lieu des nombres à virgule ordinaires (\code{float}) pour éviter les micro-erreurs d'arrondi de l'ordinateur (comme \code{0.1 + 0.2 = 0.30000000000000004}) quand on compare une moyenne à exactement \code{15} ou \code{5}.
+
+% ============================================================================
+% CHAPITRE 4 : LES OUTILS BIG DATA EXPLIQUÉS SIMPLEMENT
+% ============================================================================
+\chapter{Chaque outil Big Data expliqué avec des analogies}
+
+\section{1. Apache Kafka — la boîte aux lettres intelligente}
+\begin{analogy}[Un tapis roulant numéroté]
+  Imagine un restaurant : les serveurs déposent les commandes sur un tapis roulant (Kafka) et les cuisiniers les prennent à leur rythme. Si le cuisinier redémarre, les commandes sont toujours là sur le tapis !
+\end{analogy}
+Les 4 mots à retenir pour Kafka :
+\begin{itemize}[noitemsep]
+  \item \textbf{Broker} : le serveur Kafka qui stocke les messages (on en a 1).
+  \item \textbf{Topic} : le « dossier » / canal de messages. On en a \textbf{2 séparés} : \code{tanger.sensors} (simulations) et \code{tanger.published} (vraies sources).
+  \item \textbf{Partition} : une file ordonnée dans un topic (ici 1 seule).
+  \item \textbf{Offset} : le numéro de ticket du message dans sa partition (0, 1, 2, \dots). Ce n'est \emph{pas} un identifiant mondial : il faut \textbf{topic + partition + offset}.
+\end{itemize}
+
+\section{2. Spark Structured Streaming — le lecteur en direct}
+\begin{analogy}[Le trieur de courrier qui met un marque-page]
+  Spark lit les messages au fur et à mesure, décide s'ils sont \code{normal}, \code{alert} ou \code{invalid} (grâce à notre fonction Python \code{classify} transformée en \textbf{UDF}), et pose un marque-page appelé \textbf{checkpoint} pour savoir où reprendre s'il s'arrête.
+\end{analogy}
+Résultat sur notre flux de 24\,h : \textbf{383 normaux, 1 alerte, 0 invalide}.
+
+\section{3. HDFS — le grand disque dur distribué}
+\begin{analogy}[Le chef d'entrepôt et le magasinier]
+  \textbf{NameNode} = le chef qui a le plan : il sait où est rangé chaque fichier.\\
+  \textbf{DataNode} = le magasinier qui stocke réellement les cartons de données.\\
+  Dans notre TP, on a \textbf{1 seul DataNode} et \textbf{réplication = 1} : s'il tombe, on perd l'accès !
+\end{analogy}
+\textbf{La petite histoire à raconter au jury :} au début du TP, HDFS affichait une capacité de \textbf{0} ! Pourquoi ? Parce que le NameNode et le DataNode ne s'appelaient pas par le même nom réseau (\code{fs.defaultFS}). On a corrigé ça dans \code{hadoop.override.yaml} avec l'adresse commune \code{hdfs://namenode:9000}, puis vérifié la copie octet par octet avec \code{cmp}.
+
+\section{4. Spark Batch et Parquet — la calculette propre}
+\begin{analogy}[Ranger par colonnes plutôt que par lignes]
+  Dans un tableur géant (1 million de lignes), si tu veux seulement la moyenne de la colonne \textbf{PM$_{2,5}$}, JSON t'oblige à lire \emph{tout} le fichier. \textbf{Parquet} range chaque colonne séparément : Spark lit uniquement les PM$_{2,5}$, c'est beaucoup plus rapide et léger.
+\end{analogy}
+Le script \code{batch.py} : (1) vérifie qu'aucune ligne n'est invalide, (2) supprime les doublons identiques (\code{distinct()}), (3) plante volontairement s'il voit deux valeurs différentes pour la même station au même instant (conflit !), (4) écrit \textbf{96 groupes horaires} et \textbf{8 groupes journaliers}.
+
+\section{5. Hive et SQL — le catalogue et la moyenne pondérée}
+\textbf{Table externe} = Hive pointe vers les fichiers Parquet déjà présents dans HDFS (s'il supprime la table, les fichiers restent). \textbf{Vue} = une requête SQL enregistrée (\code{monthly.sql}) qui se recalcule à la demande.
+
+\textbf{Pourquoi une moyenne \emph{pondérée}\,?}
+\begin{itemize}[noitemsep]
+  \item Heure 1 : \textbf{1 mesure} à 10\,\ugm{} ; Heure 2 : \textbf{3 mesures} à 30\,\ugm{}.
+  \item Mauvais calcul (moyenne simple des 2 heures) : $(10 + 30) / 2 = \mathbf{20}$.
+  \item Bon calcul (pondéré par le nombre de mesures) : $(10 \times 1 + 30 \times 3) / 4 = \mathbf{25}$.
+\end{itemize}
+
+\textbf{Comment lire l'indice sur 100\,?}
+On calcule 3 pénalités entre 0 (parfait) et 1 (pire), on fait leur moyenne, puis on fait $100 \times (1 - \text{pénalité moyenne})$ :
+\begin{itemize}[noitemsep]
+  \item Air : $\text{PM}_{2,5} / 75$ \qquad Bruit : $(\text{dB} - 40) / 40$ \qquad Eau : $|\text{pH} - 7| / 2$.
+\end{itemize}
+Plus le score est haut, moins il y a de pénalités (mais c'est un score \textbf{pédagogique}, pas une norme officielle !).
+
+\section{6. HBase — retrouver la dernière mesure en un éclair}
+HBase trie toujours les lignes par \textbf{ordre alphabétique} de leur clé. Si on mettait la date normale, la mesure la plus \emph{ancienne} serait en premier. Alors on \textbf{inverse la date} !
+\begin{analogy}[L'astuce de 999 moins l'heure]
+  Imagine un compteur maximum de \code{999} et 3 mesures prises à 100, 103 et 105 :
+  \begin{itemize}[noitemsep]
+    \item Instant \textbf{105} (le plus récent) $\rightarrow 999 - 105 =$ \textbf{894} $\rightarrow$ \code{TNG-01\#894} (\textbf{1\textsuperscript{er} !})
+    \item Instant 103 $\rightarrow 999 - 103 =$ 896 $\rightarrow$ \code{TNG-01\#896} (2\textsuperscript{e})
+    \item Instant 100 (le plus ancien) $\rightarrow 999 - 100 =$ 899 $\rightarrow$ \code{TNG-01\#899} (3\textsuperscript{e})
+  \end{itemize}
+  Dans le vrai code (\code{history.py}), on remplace 999 par $2^{63} - 1$ et on remplit avec des zéros pour avoir toujours 19 chiffres. Quand Java demande « tout ce qui commence par \code{TNG-01\#} », la \textbf{1\textsuperscript{re} ligne} est instantanément la plus récente !
+\end{analogy}
+
+\section{7. Docker — la valise prête à l'emploi}
+Docker lance Kafka, Spark, Hadoop et HBase dans des petites boîtes isolées (conteneurs) pour que tout le monde ait les mêmes versions. Attention : le tableau de bord HTML fonctionne \textbf{sans Docker}, mais pour recalculer le pipeline complet, il faut Docker.
+
+% ============================================================================
+% CHAPITRE 5 : LES 3 PIÈGES QUI FONT RATER UNE SOUTENANCE
+% ============================================================================
+\chapter{Les 4 pièges de chiffres à connaître par c\oe ur}
+
+\begin{trapbox}[1. « Pourquoi 91,0/80,1 dans le README et 94,6/77,6 dans le rapport\,? »]
+  C'est le même générateur (\code{seed=42}), mais il ne démarre pas à la même heure ! \code{demo.py} commence à \textbf{00\,h\,00} (pic à 08\,h = \textbf{91,0\,\ugm{} / 80,1\,dB}). \code{live.sh} commence directement à \textbf{08\,h\,00} (pic = \textbf{94,6\,\ugm{} / 77,6\,dB}). Les deux chiffres sont justes selon leur scénario !
+\end{trapbox}
+
+\begin{trapbox}[2. « Pourquoi Mghogha a 59,5 ici et 59,0 là\,? »]
+  \textbf{59,5} est calculé sur le \textbf{flux court de 24\,h} (96 relevés, seulement 3,33\,\% de novembre, sans ajout saisonnier). \textbf{59,0} est calculé sur \textbf{novembre complet du scénario annuel} (2\,880 relevés, avec +3\,\ugm{} d'automne). Toujours préciser de quelle série on parle !
+\end{trapbox}
+
+\begin{trapbox}[3. « 0,858 veut dire que les voitures causent 85,8\,\% du bruit\,? »]
+  \textbf{NON !} Le coefficient de Pearson $r$ mesure seulement si deux courbes \textbf{montent et descendent ensemble}. Notre simulateur met les mêmes heures de pointe pour les voitures, le bruit et la poussière. Une corrélation ne prouve \textbf{jamais} une cause réelle.
+\end{trapbox}
+
+\begin{trapbox}[4. « 8 groupes journaliers alors qu'on a simulé seulement 24\,h\,? »]
+  Parce que le flux commence le \textbf{1\textsuperscript{er} nov. à 08\,h\,00} et finit le \textbf{2 nov. à 07\,h\,45} ! Chaque station touche donc \textbf{2 dates différentes} (64 mesures le 1\textsuperscript{er}, 32 le 2). $4 \text{ quartiers} \times 2 \text{ dates} = \mathbf{8}$ groupes journaliers !
+\end{trapbox}
+
+% ============================================================================
+% CHAPITRE 6 : OMS ET SOURCES RÉELLES
+% ============================================================================
+\chapter{Repères de l'OMS et vraies données de Tanger}
+
+\section{Comment expliquer l'OMS et le P99 simplement\,?}
+L'OMS fixe deux limites pour les particules fines PM$_{2,5}$ :
+\begin{itemize}[noitemsep]
+  \item \textbf{5\,\ugm{}} en moyenne sur toute l'année ;
+  \item \textbf{15\,\ugm{}} pour le \textbf{P99} (99\textsuperscript{e} percentile) des moyennes sur 24 heures.
+\end{itemize}
+\textbf{C'est quoi le P99 sur 365 jours\,?} Tu ranges les 365 moyennes quotidiennes de la plus petite à la plus grande. $0{,}99 \times 365 = 361{,}35$, qu'on arrondit au dessus $\rightarrow$ \textbf{la 362\textsuperscript{e} valeur} (c'est la 4\textsuperscript{e} pire journée de l'année).
+
+\textbf{Le résultat qui impressionne le jury :}
+Marshan a le \textbf{meilleur score} de novembre (\textbf{83,8/100}) et \textbf{0 alerte combinée} sur toute l'année. Pourtant, elle dépasse les \textbf{deux repères OMS} : 14,24\,\ugm{} en moyenne annuelle (presque 3 fois 5) et \textbf{105 jours} au-dessus de 15\,\ugm{} ! \emph{Pourquoi\,?} Parce que l'alerte combinée exige \textbf{aussi} du bruit $> 70$\,dB, ce qui n'arrive jamais à Marshan.
+
+\section{Les 31 vraies sources publiques}
+\begin{itemize}[noitemsep]
+  \item \textbf{Air — CERNS (2--22 déc. 2026) :} 21 moyennes de toute la ville de Tanger (17 journées complètes de 24\,h donnent \textbf{11,15\,\ugm{}} ; les 4 jours incomplets sont exclus).
+  \item \textbf{Eau — Amendis (2024) :} 9 plages annuelles du réseau entier (ex. pH 6,7 à 8,0). Pas découpées par quartier !
+  \item \textbf{Bruit — Aéroport Ibn Battouta (25 oct. 2024) :} \textbf{53,4\,dB(A)} pendant \textbf{5\,min\,55\,s} seulement.
+\end{itemize}
+\textbf{Pourquoi ne pas les mélanger aux simulations\,?} Parce qu'elles n'ont ni les mêmes dates, ni les mêmes lieux, ni les mêmes durées. On ne peut pas inventer un score par quartier en collant une mesure d'aéroport de 5 minutes avec une moyenne d'eau de toute l'année !
+
+% ============================================================================
+% CHAPITRE 7 : RÉPARTITION À 4 POUR LE JOUR J
+% ============================================================================
+\chapter{Comment présenter à 4 (script prêt à l'emploi)}
+
+\begin{table}[H]
+  \centering
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{Membre} & \textbf{Durée / Slides} & \textbf{Sa mission exacte (mots-clés à dire)} \\
+    \midrule
+    \textbf{Membre 1} & 2 min (Slides 1--4) & Introduire la problématique, expliquer le pic de 08\,h (94,6 vs moyenne 60,45) et présenter les 3 jeux de données séparés. \\
+    \textbf{Membre 2} & 2 min (Slides 5--6) & Expliquer l'architecture globale, le rôle de Kafka (topic/partition/offset), \code{clean()} et Spark Streaming (383 normaux + 1 alerte). \\
+    \textbf{Membre 3} & 2 min (Slides 7--8) & Expliquer HDFS (incident \code{fs.defaultFS} résolu), Parquet, Hive (\code{monthly.sql} pondéré) et la clé inversée HBase (\code{TNG-01\#}). \\
+    \textbf{Membre 4} & 3 min (Slides 9--15) & Faire la démo du tableau de bord (et/ou \code{run\_demo.py}), commenter novembre (83,8 vs 59,0), corrélation (0,858 $\neq$ causalité), OMS (Marshan 105 j), sources réelles et limites. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\textbf{Conseil d'entraînement :} faites un tour où chacun échange sa partie avec un autre. Le jury adore poser une question sur la partie de quelqu'un d'autre !
+
+% ============================================================================
+% CHAPITRE 8 : 12 QUESTIONS DU JURY + RÉPONSES EN 20 SECONDES
+% ============================================================================
+\chapter{12 questions du jury avec réponses prêtes}
+
+\begin{qabox}[1. Pourquoi ne pas envoyer les messages directement à Spark sans Kafka\,?]
+Kafka garde les messages en mémoire sur disque, découple la vitesse du producteur et permet de rejouer le flux. Sans lui, un arrêt de Spark ferait perdre les mesures entrantes.
+\end{qabox}
+\begin{qabox}[2. Les données décrivent-elles la vraie pollution de Tanger\,?]
+Non. Les noms des quartiers sont réels, mais les séries de capteurs sont synthétiques pour tester la chaîne Big Data. Seules les 31 entrées publiques (CERNS, Amendis, aéroport) sont réelles et restent séparées.
+\end{qabox}
+\begin{qabox}[3. Quelle différence entre Spark Streaming et Spark Batch\,?]
+Streaming traite chaque message dès qu'il arrive (avec un checkpoint) pour ne rater aucun pic. Batch relit une archive finie pour enlever les doublons et calculer des bilans propres en Parquet.
+\end{qabox}
+\begin{qabox}[4. Pourquoi utiliser HDFS, Hive et HBase ensemble\,?]
+Chacun a un métier : HDFS stocke les fichiers, Hive décrit les tables pour faire du SQL analytique, et HBase permet de lire instantanément la dernière mesure d'une station via sa clé inversée.
+\end{qabox}
+\begin{qabox}[5. Votre projet est-il vraiment distribué\,?]
+Plusieurs services tournent dans des conteneurs Docker, mais HDFS a un seul DataNode (réplication 1) et Spark tourne en \code{local[2]}. Cela valide les échanges entre composants, pas la tolérance aux pannes matérielles.
+\end{qabox}
+\begin{qabox}[6. Que se passe-t-il si le DataNode tombe en panne\,?]
+Comme la réplication vaut 1 sur un unique DataNode, les données deviennent indisponibles (et sont perdues si le disque est détruit). En production, il faudrait au moins 3 DataNodes et une réplication de 3.
+\end{qabox}
+\begin{qabox}[7. Pourquoi 75\,\ugm{} et 80\,dB ne déclenchent-ils pas d'alerte\,?]
+La règle du sujet utilise des inégalités strictes : \code{pm25 > 75} ET \code{noise > 70}. À exactement 75,0, la condition est fausse.
+\end{qabox}
+\begin{qabox}[8. Une moyenne de dB est-elle une vraie mesure acoustique\,?]
+Non, c'est une moyenne arithmétique pédagogique. En acoustique réelle, l'échelle est logarithmique et on utilise un niveau énergétique équivalent ($L_{\text{eq}}$).
+\end{qabox}
+\begin{qabox}[9. Le pH suffit-il pour savoir si l'eau est potable\,?]
+Non. L'OMS ne fixe pas de valeur limite de santé pour le pH seul ; la potabilité exige des analyses microbiologiques et physico-chimiques complètes.
+\end{qabox}
+\begin{qabox}[10. Comment expliquer 30 alertes en novembre et 1 seule dans le journal\,?]
+Le générateur crée 1 pic par jour à Mghogha à 08\,h\,00. Le scénario annuel contient les 30 jours de novembre (30 alertes), tandis que le flux court couvre seulement 24 heures (1 alerte).
+\end{qabox}
+\begin{qabox}[11. Avez-vous utilisé OpenAQ\,?]
+Nous avons écrit un script optionnel (\code{openaq\_import.py}), mais aucun capteur OpenAQ à Tanger n'est confirmé dans nos résultats. Les 21 synthèses air réelles viennent de CERNS.
+\end{qabox}
+\begin{qabox}[12. Quelle serait la première amélioration à faire\,?]
+Collecter de vraies séries synchronisées par station (avec unités et fuseaux vérifiés), calculer le vrai $L_{\text{eq}}$, passer en cluster multi-n\oe uds (YARN + réplication 3) et connecter le dashboard à HBase en direct.
+\end{qabox}
+
+% ============================================================================
+% CHAPITRE 9 : QUIZ D'ENTRAÎNEMENT
+% ============================================================================
+\chapter{Quiz d'entraînement (sans regarder les notes)}
+
+\begin{enumerate}[itemsep=5pt]
+  \item Avec 4 stations qui envoient 1 message toutes les 5 minutes, combien de messages reçoit-on en 24\,h\,?
+  \item Un capteur envoie PM$_{2,5} = 75{,}0$ et bruit $= 85{,}0$. Est-ce une alerte\,?
+  \item Un message arrive avec PM$_{2,5} = 90$ mais sans valeur de bruit. Quel statut reçoit-il\,?
+  \item Pourquoi le lot de 24\,h contient-il 8 groupes journaliers au lieu de 4\,?
+  \item Si les 3 pénalités valent 0,2, 0,5 et 0,8, quel est l'indice sur 100\,?
+  \item Que représente la 362\textsuperscript{e} valeur sur 365 triées par ordre croissant\,?
+  \item Quel outil permet de lire la dernière mesure de \code{TNG-04} en une seule ligne\,?
+  \item Quel pourcentage de novembre couvrent les 96 relevés d'une station sur 2\,880\,?
+  \item Que veut dire un $r = 0{,}858$ entre trafic et bruit\,?
+  \item Peut-on mélanger les données Amendis 2024 et CERNS déc. 2026 dans un score par quartier\,?
+\end{enumerate}
+
+\vspace{0.3cm}
+\begin{tcolorbox}[enhanced,colback=tsLightTeal,colframe=tsTeal,title=\textbf{Corrigé du quiz}]
+\small
+\textbf{1.} $4 \times 24 \times 12 = \mathbf{1\,152}$ messages. \quad
+\textbf{2.} \textbf{Non}, car il faut \emph{strictement} plus de 75. \quad
+\textbf{3.} \code{invalid} (donnée incomplète). \quad
+\textbf{4.} Parce que les 24\,h chevauchent 2 dates UTC (1\textsuperscript{er} et 2 nov.) : $4 \times 2 = 8$. \quad
+\textbf{5.} Moyenne des pénalités $= 0{,}5 \Rightarrow \text{score} = 100 \times (1 - 0{,}5) = \mathbf{50/100}$. \quad
+\textbf{6.} Le \textbf{P99} (4\textsuperscript{e} valeur la plus élevée de l'année). \quad
+\textbf{7.} \textbf{HBase}, grâce au préfixe \code{TNG-04\#} et à l'horodatage inversé. \quad
+\textbf{8.} $96 / 2\,880 = \mathbf{3{,}33\,\%}$. \quad
+\textbf{9.} Qu'elles montent et descendent ensemble dans la simulation — \emph{pas} une preuve de causalité réelle. \quad
+\textbf{10.} \textbf{Non} : ni mêmes dates, ni mêmes échelles, ni mêmes lieux.
+\end{tcolorbox}
+
+% ============================================================================
+% FICHE MÉMO 1 PAGE
+% ============================================================================
+\clearpage
+\thispagestyle{fancy}
+\begin{center}
+  {\Huge\bfseries\color{tsDark}Fiche mémo — 1 page avant d'entrer}\\[4pt]
+  {\small\color{tsSlate}À imprimer ou garder sur téléphone 5 minutes avant la soutenance}
+\end{center}
+\vspace{0.2cm}
+{\color{tsTeal}\hrule height 1.5pt}
+\vspace{0.4cm}
+
+\begin{tcolorbox}[enhanced,colback=tsDark,colframe=tsDark,arc=4pt]
+\color{white}\centering
+\begin{tabular}{cccc}
+  \textbf{\Large\color{tsMint}384} & \textbf{\Large\color{tsMint}140\,160} & \textbf{\Large\color{tsMint}31} & \textbf{\Large\color{tsMint}9 / 9} \\
+  \scriptsize flux court (24 h) & \scriptsize année simulée (365 j) & \scriptsize sources publiques réelles & \scriptsize tests unitaires réussis
+\end{tabular}
+\end{tcolorbox}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\textwidth}{l X}
+    \toprule
+    \textbf{Chiffre clé} & \textbf{Comment l'expliquer en 1 phrase} \\
+    \midrule
+    \textbf{94,6\,\ugm{} / 77,6\,dB} & Pic de Mghogha à 08\,h\,00 (flux court \code{live.sh}) — déclenche l'alerte unique. \\
+    \textbf{60,45\,\ugm{}} & Moyenne de l'heure 08\,h\,00--08\,h\,45 : montre que moyenner d'abord masque l'alerte ! \\
+    \textbf{83,8 vs 59,0} & Score de novembre 2026 : Marshan vs Mghogha (écart de 24,8 points, 2\,880 relevés chacun). \\
+    \textbf{0,858 vs 0,595} & Corrélation hivernale à Mghogha : trafic--bruit vs trafic--PM$_{2,5}$ ($\neq$ causalité). \\
+    \textbf{14,24\,\ugm{} / 105 j} & Marshan face à l'OMS (5\,\ugm{} annuel, 15\,\ugm{} P99) : meilleur score mais dépasse quand même ! \\
+    \textbf{11,15\,\ugm{}} & Moyenne des 17 jours complets (24\,h) publiés par CERNS pour Tanger (déc. 2026). \\
+    \textbf{6,7 -- 8,0 pH} & Plage annuelle 2024 du réseau Amendis (sans découpage par quartier). \\
+    \textbf{53,4\,dB(A)} & Mesure ponctuelle aéroport Ibn Battouta (5\,min\,55\,s, le 25 oct. 2024). \\
+    \textbf{362\textsuperscript{e} valeur} & Rang du P99 sur 365 jours ($\lceil 0{,}99 \times 365 \rceil = 362$). \\
+    \textbf{96 h / 8 j} & Groupes du flux court : 4 stations $\times$ 24\,h ; 4 stations $\times$ 2 dates UTC (64 + 32). \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{analogy}[Les 6 outils en 6 mots]
+  \textbf{Kafka} = tampon \textperiodcentered{}
+  \textbf{Spark Streaming} = alerte en direct \textperiodcentered{}
+  \textbf{HDFS} = stockage archive \textperiodcentered{}
+  \textbf{Parquet} = colonnes rapides \textperiodcentered{}
+  \textbf{Hive} = requêtes SQL \textperiodcentered{}
+  \textbf{HBase} = dernière mesure (\code{station\#date\_inversée})
+\end{analogy}
+
+\begin{saybox}[La phrase de conclusion parfaite]
+  « TangerScope montre comment détecter chaque alerte à la volée et retrouver immédiatement la dernière mesure d'une station, tout en calculant des tendances sur une année — sans jamais confondre simulation, score pédagogique et données réelles. »
+\end{saybox}
+
+\vfill
+\begin{center}
+  \footnotesize\color{tsSlate}
+  \textbf{Commandes de secours :} \code{python deliverables/demo/run\_demo.py} \quad\textbar\quad Ouvrir \code{docs/TangerScope-Dashboard.html}
+\end{center}
+
+\end{document}

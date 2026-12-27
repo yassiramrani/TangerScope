@@ -2,8 +2,10 @@
 
 Projet Big Data, EMSI Tanger. Les simulations et les données publiées restent séparées.
 
-- [Guide de révision de l’équipe](docs/TangerScope-Guide-Equipe.pdf)
-- [Rapport technique](docs/TangerScope-Rapport.pdf)
+- [Rapport technique LaTeX (PDF)](deliverables/rapport/rapport_tangerscope.pdf) et [source LaTeX](deliverables/rapport/rapport_tangerscope.tex)
+- [Présentation Beamer 16:9 (PDF)](deliverables/presentation/presentation_tangerscope.pdf) et [source LaTeX](deliverables/presentation/presentation_tangerscope.tex)
+- [Guide d’équipe de zéro à la soutenance (PDF)](deliverables/guide_equipe/guide_zero_a_soutenance.pdf) et [guide précédent](docs/TangerScope-Guide-Equipe.pdf)
+- [Démo interactive autonome](deliverables/demo/run_demo.py) et [scénario de démonstration](deliverables/demo/script_demonstration.md)
 - [Tableau de bord autonome à télécharger et ouvrir dans un navigateur](docs/TangerScope-Dashboard.html)
 - [Guide de démonstration](GUIDE.md) et [scénario annuel](ANNEE.md)
 
